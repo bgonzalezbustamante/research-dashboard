@@ -1,6 +1,6 @@
 # Research Dashboard
 
-**v1.0.0-rc.6 "Steady Orchard"**
+**v1.0.0-rc.7 "Winter Spruce"**
 
 A personal research-management dashboard for papers, projects, conferences, teaching, software, working hours, planning, collaboration, and cross-module analytics. It is also the canonical administrative source for selected academic metadata used by public downstream applications.
 
