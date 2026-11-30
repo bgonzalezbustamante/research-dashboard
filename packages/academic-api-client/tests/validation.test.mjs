@@ -73,8 +73,16 @@ test('rejects unsafe or malformed milestone and allocation responses', () => {
     () => parsePublicPaperMilestoneList([{...milestone, flowsavvy_added_at: null}]),
     /flowsavvy_added_at/
   )
+  assert.deepEqual(
+    parsePublicPaperMilestoneList([{...milestone, committed_days: 7}]),
+    [{...milestone, committed_days: 7}]
+  )
   assert.throws(
-    () => parsePublicPaperMilestoneList([{...milestone, committed_days: 7}]),
+    () => parsePublicPaperMilestoneList([{...milestone, committed_days: 0}]),
+    /committed_days/
+  )
+  assert.throws(
+    () => parsePublicPaperMilestoneList([{...milestone, committed_days: 16}]),
     /committed_days/
   )
   assert.throws(

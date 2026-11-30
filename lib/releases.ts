@@ -15,6 +15,23 @@ export type ReleaseNote = {
 
 export const releases: ReleaseNote[] = [
   {
+    version: 'v1.0.0-rc.7',
+    codename: 'Winter Spruce',
+    status: 'In development',
+    releasedOn: 'Release date TBC',
+    comparison: 'Changes since rc.6',
+    summary:
+      'Winter Spruce makes milestone planning more flexible: committed days can be any number from 1 to 15.',
+    sections: [
+      {
+        title: 'Planning',
+        items: [
+          'Committed days on a milestone can be any number from 1 to 15, instead of only 5, 10 or 15. Leave the field blank for no planning allocation.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.0.0-rc.6',
     codename: 'Steady Orchard',
     status: 'Release candidate',

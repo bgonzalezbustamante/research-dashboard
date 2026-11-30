@@ -1923,9 +1923,9 @@ export function parsePublicPaperMilestoneList(
       assertNullableInteger(value.committed_days, `${path}.committed_days`)
       if (
         value.committed_days !== null &&
-        ![5, 10, 15].includes(value.committed_days as number)
+        ((value.committed_days as number) < 1 || (value.committed_days as number) > 15)
       ) {
-        fail(`${path}.committed_days`, 'expected 5, 10 or 15')
+        fail(`${path}.committed_days`, 'expected 1–15')
       }
       if (value.committed_days !== null && value.target_date === null) {
         fail(`${path}.target_date`, 'required for capacity-bearing milestones')

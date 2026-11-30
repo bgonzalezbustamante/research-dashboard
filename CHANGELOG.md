@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## v1.0.0-rc.7 "Winter Spruce" (in development)
+
+### Summary
+
+- Started `v1.0.0-rc.7 "Winter Spruce"`: a milestone's committed days can be any whole number from 1 to 15.
+
+### Code changes
+
+`Milestone committed days`
+
+- Migration `20261130145456_allow_any_milestone_committed_days.sql` widens `paper_milestones_committed_days_check` from 5, 10 or 15 to any whole number from 1 to 15 (or null). Stored rows are unaffected; the target-date and FlowSavvy rules are unchanged.
+- The Add and Edit milestone forms on the Paper page take a number from 1 to 15 instead of a 5/10/15 choice; a blank field still means no planning allocation. The server action now reports a value outside that range instead of silently dropping the allocation.
+- The `list_public_paper_milestones()` manifest note now says committed days are a whole number from 1 to 15, matching `list_public_planning_allocations()`. Field names and types are unchanged.
+- `@bgonzalezbustamante/academic-api-client` `0.5.0-beta.1` accepts any milestone `committed_days` from 1 to 15 and still rejects 0 and values above 15. Earlier betas reject milestones outside 5, 10 or 15; no listed consumer reads the milestone feed.
+
+`Maintenance`
+
+- Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
+
 ## v1.0.0-rc.6 "Steady Orchard"
 
 Released 24 Nov 2026.
