@@ -77,8 +77,12 @@ function getStatus(
     : null
 }
 
+const committedDaysError =
+  'Committed days must be a whole number from 1 to 15.'
+
 function getCommittedDays(
-  formData: FormData
+  formData: FormData,
+  paperId: string
 ) {
   const value = getOptionalText(
     formData,
@@ -89,17 +93,30 @@ function getCommittedDays(
     return null
   }
 
+  if (!/^\d+$/.test(value)) {
+    redirectWithError(
+      paperId,
+      committedDaysError
+    )
+  }
+
   const parsed =
     Number.parseInt(
       value,
       10
     )
 
-  return [5, 10, 15].includes(
-    parsed
-  )
-    ? parsed
-    : null
+  if (
+    parsed < 1 ||
+    parsed > 15
+  ) {
+    redirectWithError(
+      paperId,
+      committedDaysError
+    )
+  }
+
+  return parsed
 }
 
 function getCheckbox(
@@ -227,7 +244,8 @@ export async function createMilestone(
 
   const committedDays =
     getCommittedDays(
-      formData
+      formData,
+      paperId
     )
 
   if (
@@ -361,7 +379,8 @@ export async function updateMilestone(
 
   const committedDays =
     getCommittedDays(
-      formData
+      formData,
+      paperId
     )
 
   if (

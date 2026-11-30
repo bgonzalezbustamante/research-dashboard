@@ -331,27 +331,22 @@ export default function MilestonesSection({
                 Committed days
               </label>
 
-              <select
+              <input
                 id="milestone_committed_days"
                 name="committed_days"
-                defaultValue=""
+                type="number"
+                min={1}
+                max={15}
+                step={1}
+                inputMode="numeric"
+                placeholder="None"
                 className={inputClass}
-              >
-                <option value="">
-                  No planning allocation
-                </option>
-                <option value="5">
-                  5 days
-                </option>
-                <option value="10">
-                  10 days
-                </option>
-                <option value="15">
-                  15 days
-                </option>
-              </select>
+              />
 
               <p className="mt-1 text-xs text-oxford-ash">
+                1 to 15 days. Leave
+                blank for no planning
+                allocation.
                 A capacity-bearing
                 milestone appears
                 automatically in the
@@ -745,28 +740,27 @@ export default function MilestonesSection({
                               Committed days
                             </label>
 
-                            <select
+                            <input
                               id={`milestone-days-${milestone.id}`}
                               name="committed_days"
+                              type="number"
+                              min={1}
+                              max={15}
+                              step={1}
+                              inputMode="numeric"
+                              placeholder="None"
                               defaultValue={
                                 milestone.committed_days ??
                                 ''
                               }
                               className={inputClass}
-                            >
-                              <option value="">
-                                No planning allocation
-                              </option>
-                              <option value="5">
-                                5 days
-                              </option>
-                              <option value="10">
-                                10 days
-                              </option>
-                              <option value="15">
-                                15 days
-                              </option>
-                            </select>
+                            />
+
+                            <p className="mt-1 text-xs text-oxford-ash">
+                              1 to 15 days. Leave
+                              blank for no planning
+                              allocation.
+                            </p>
                           </div>
 
                           <div>

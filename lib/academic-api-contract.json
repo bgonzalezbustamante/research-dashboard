@@ -1401,7 +1401,7 @@
           "notes": [
             "Milestone title and full Paper title are intentionally public, including when the associated Paper is private. The Paper slug remains null unless its public metadata explicitly permits disclosure.",
             "The title field is the milestone title; paper_title is the associated Paper's full bibliographic title.",
-            "The response contains all statuses (planned, completed and cancelled). target_date, completed_on and committed_days may be null. Committed days, when specified, are 5, 10 or 15.",
+            "The response contains all statuses (planned, completed and cancelled). target_date, completed_on and committed_days may be null. Committed days, when specified, are a whole number from 1 to 15.",
             "flowsavvy_added_at is null unless flowsavvy_added is true. This RPC exposes stored milestones, not a complete derived planning calendar."
           ]
         },
