@@ -27,6 +27,7 @@ export const releases: ReleaseNote[] = [
         title: 'Planning',
         items: [
           'Committed days on a milestone can be any number from 1 to 15, instead of only 5, 10 or 15. Leave the field blank for no planning allocation.',
+          'Ticking a commitment as added to FlowSavvy/Calendar is now a single checkbox on each card and milestone, instead of separate Mark added / Mark not added buttons.',
         ],
       },
       {

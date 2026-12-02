@@ -298,7 +298,8 @@ function getSessionDuration(
 export default async function PlanningPage({
   searchParams,
 }: PlanningPageProps) {
-  await requireDashboardAccess()
+  const access =
+    await requireDashboardAccess()
 
   const params =
     await searchParams
@@ -1168,6 +1169,9 @@ export default async function PlanningPage({
           selectedOverlaps
         }
         error={params.error}
+        canEdit={
+          access.canEdit
+        }
       />
 
       <PlanningAnalyticsSection

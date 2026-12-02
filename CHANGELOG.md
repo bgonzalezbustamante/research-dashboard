@@ -22,6 +22,12 @@
 - The Research pipeline card now sits directly under Weekly signals. A stage strip counts non-archived papers in Writing / reframing, Review / revision, VOR typesetting and Standby, with the Papers page's labels and colours, and links to the matching Papers filter.
 - Each paper's next milestone shows a deadline cue ("in 5 days", "due today" or "3 days overdue" in orange), then its committed days and whether it is in FlowSavvy/Calendar. The selection and order of the top ten are unchanged.
 
+`Planning FlowSavvy toggles`
+
+- On Planning commitment cards, the FlowSavvy/Calendar status line is now the control: the Owner clicks "☐ In FlowSavvy/Calendar" to tick it, or the ticked line to untick it. The separate green and amber "Mark added" / "Mark not added" buttons are gone. A partly added card shows "◐ Partly in FlowSavvy/Calendar (1/2)" and marks all as added when clicked, as before.
+- Each milestone row on a milestone-backed card has a small ☐/☑ toggle in place of its button.
+- The toggles carry `aria-pressed` (`mixed` for a partly added card) and a hover title. Viewers see the same status as plain text: `PlanningWorkspace` now takes `canEdit` from `requireDashboardAccess()`. The server actions are unchanged.
+
 `Maintenance`
 
 - Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
