@@ -12,13 +12,6 @@ import StatusBadge from '@/components/ui/status-badge'
 import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
-import {
-  deriveSourceBackedPlanning,
-  type BlockedEventPlanningSource,
-  type ConferencePlanningSource,
-  type PlanningSourceState,
-  type TeachingPlanningSource,
-} from '@/lib/planning/source-backed-planning'
 import { selectAllRows } from '@/lib/supabase/select-all-rows'
 import { createClient } from '@/lib/supabase/server'
 
@@ -87,21 +80,6 @@ type WorkSessionRow = {
     | null
 }
 
-type PlanningPeriodRow = {
-  id: string
-  period_start: string
-  period_end: string
-}
-
-type PlanningAllocationRow = {
-  allocation_type:
-    | 'paper'
-    | 'blocked'
-  committed_days: number
-  flowsavvy_added: boolean
-  paper_id: string | null
-}
-
 type DashboardPageProps = {
   searchParams: Promise<{
     year?: string
@@ -109,9 +87,6 @@ type DashboardPageProps = {
     calendar_error?: string
   }>
 }
-
-const MINUTES_PER_PLANNED_DAY =
-  8 * 60
 
 const PAPER_ATTENTION_STATUS_PRIORITY: Record<
   PaperStatus,
@@ -153,46 +128,6 @@ function getAmsterdamDate() {
     )
 
   return `${values.year}-${values.month}-${values.day}`
-}
-
-function getPlanningPeriodStart(
-  value: string
-) {
-  const day =
-    Number(
-      value.slice(
-        8,
-        10
-      )
-    )
-
-  return `${value.slice(
-    0,
-    8
-  )}${day <= 15 ? '01' : '16'}`
-}
-
-function getPlanningPeriodEnd(
-  periodStart: string
-) {
-  const day =
-    Number(
-      periodStart.slice(
-        8,
-        10
-      )
-    )
-
-  if (day === 1) {
-    return `${periodStart.slice(
-      0,
-      8
-    )}15`
-  }
-
-  return getMonthEnd(
-    periodStart
-  )
 }
 
 function getIsBreak(
@@ -255,97 +190,62 @@ function formatCatholicCalendarDate(
   )
 }
 
-function formatPlanningPeriod(
-  start: string,
-  end: string
+function getDaysBetween(
+  from: string,
+  to: string
 ) {
-  const startDay =
-    Number(
-      start.slice(
-        8,
-        10
+  return Math.round(
+    (
+      parseDate(to).getTime() -
+      parseDate(from).getTime()
+    ) /
+      (
+        24 *
+        60 *
+        60 *
+        1000
       )
-    )
-
-  const endDay =
-    Number(
-      end.slice(
-        8,
-        10
-      )
-    )
-
-  const [
-    year,
-    month,
-  ] = start
-    .split('-')
-    .map(Number)
-
-  const monthLabel =
-    new Intl.DateTimeFormat(
-      'en-GB',
-      {
-        timeZone: 'UTC',
-        month: 'long',
-        year: 'numeric',
-      }
-    ).format(
-      new Date(
-        Date.UTC(
-          year,
-          month - 1,
-          1
-        )
-      )
-    )
-
-  return `${startDay}–${endDay} ${monthLabel}`
+  )
 }
 
-function getPlanningTone(
-  totalDays: number
+function getDeadlineCue(
+  today: string,
+  targetDate: string
 ) {
-  if (totalDays === 0) {
+  const days =
+    getDaysBetween(
+      today,
+      targetDate
+    )
+
+  if (days < 0) {
     return {
-      label: 'Open',
+      label: `${-days} ${
+        days === -1
+          ? 'day'
+          : 'days'
+      } overdue`,
       className:
-        'border-oxford-stone bg-oxford-shell text-oxford-ash',
+        'font-medium text-orange-800',
     }
   }
 
-  if (totalDays <= 5) {
+  if (days === 0) {
     return {
-      label:
-        'Light commitment',
+      label: 'due today',
       className:
-        'border-green-200 bg-green-50 text-green-800',
-    }
-  }
-
-  if (totalDays <= 10) {
-    return {
-      label:
-        'Moderate commitment',
-      className:
-        'border-yellow-200 bg-yellow-50 text-yellow-800',
-    }
-  }
-
-  if (totalDays <= 15) {
-    return {
-      label:
-        'Full commitment',
-      className:
-        'border-orange-200 bg-orange-50 text-orange-800',
+        'font-medium text-oxford-blue',
     }
   }
 
   return {
-    label:
-      'Overcommitted',
+    label: `in ${days} ${
+      days === 1
+        ? 'day'
+        : 'days'
+    }`,
     className:
-      'border-orange-300 bg-orange-100 text-orange-900',
+      'text-oxford-ash',
   }
 }
 
@@ -526,29 +426,17 @@ export default async function DashboardPage({
       today
     )
 
-  const planningPeriodStart =
-    getPlanningPeriodStart(
-      today
-    )
-
-  const planningPeriodEnd =
-    getPlanningPeriodEnd(
-      planningPeriodStart
-    )
-
   const dataStart =
     [
       weekStart,
       monthStart,
-      planningPeriodStart,
     ].sort()[0]
 
   const dataEnd =
     [
       weekEnd,
       monthEnd,
-      planningPeriodEnd,
-    ].sort()[2]
+    ].sort()[1]
 
   const supabase =
     await createClient()
@@ -556,11 +444,6 @@ export default async function DashboardPage({
   const [
     papersResult,
     dailyLogsResult,
-    planningPeriodResult,
-    conferencesResult,
-    teachingResult,
-    blockedEventsResult,
-    sourceStatesResult,
     calendarSettingsResult,
   ] = await Promise.all([
     supabase
@@ -607,87 +490,6 @@ export default async function DashboardPage({
 
     supabase
       .from(
-        'planning_periods'
-      )
-      .select(`
-        id,
-        period_start,
-        period_end
-      `)
-      .eq(
-        'period_start',
-        planningPeriodStart
-      )
-      .maybeSingle(),
-
-    supabase
-      .from(
-        'conference_presentations'
-      )
-      .select(`
-        id,
-        event_name,
-        event_short_name,
-        start_date,
-        end_date,
-        personal_attendance,
-        involves_trip
-      `),
-
-    supabase
-      .from('teaching_portfolio')
-      .select(`
-        id,
-        name,
-        start_year,
-        end_year,
-        is_current,
-        planning_months,
-        committed_days_per_week
-      `),
-
-    supabase
-      .from(
-        'planning_blocked_events'
-      )
-      .select(`
-        id,
-        event_type,
-        start_date,
-        end_date,
-        notes
-      `)
-      .lte(
-        'start_date',
-        `${currentYear}-12-31`
-      )
-      .gte(
-        'end_date',
-        `${currentYear}-01-01`
-      ),
-
-    supabase
-      .from(
-        'planning_source_period_states'
-      )
-      .select(`
-        source_type,
-        source_id,
-        period_start,
-        flowsavvy_added,
-        flowsavvy_added_at
-      `)
-      .gte(
-        'period_start',
-        `${currentYear}-01-01`
-      )
-      .lte(
-        'period_start',
-        `${currentYear}-12-31`
-      ),
-
-    supabase
-      .from(
         'calendar_settings'
       )
       .select(
@@ -717,43 +519,11 @@ export default async function DashboardPage({
   }
 
   if (
-    planningPeriodResult.error
+    calendarSettingsResult.error
   ) {
     throw new Error(
-      `Could not load dashboard planning period: ${planningPeriodResult.error.message}`
+      `Could not load dashboard Catholic Calendar settings: ${calendarSettingsResult.error.message}`
     )
-  }
-
-  for (const [
-    label,
-    result,
-  ] of [
-    [
-      'conference planning',
-      conferencesResult,
-    ],
-    [
-      'Teaching planning',
-      teachingResult,
-    ],
-    [
-      'dated blocked events',
-      blockedEventsResult,
-    ],
-    [
-      'source-backed Calendar state',
-      sourceStatesResult,
-    ],
-    [
-      'Catholic Calendar settings',
-      calendarSettingsResult,
-    ],
-  ] as const) {
-    if (result.error) {
-      throw new Error(
-        `Could not load dashboard ${label}: ${result.error.message}`
-      )
-    }
   }
 
   const catholicCalendarActive =
@@ -893,45 +663,6 @@ export default async function DashboardPage({
         []) as MilestoneRow[]
   }
 
-  const planningPeriod =
-    planningPeriodResult.data as
-      | PlanningPeriodRow
-      | null
-
-  let planningAllocations:
-    PlanningAllocationRow[] =
-      []
-
-  if (planningPeriod) {
-    const {
-      data,
-      error,
-    } = await supabase
-      .from(
-        'planning_allocations'
-      )
-      .select(`
-        allocation_type,
-        committed_days,
-        flowsavvy_added,
-        paper_id
-      `)
-      .eq(
-        'planning_period_id',
-        planningPeriod.id
-      )
-
-    if (error) {
-      throw new Error(
-        `Could not load dashboard planning allocations: ${error.message}`
-      )
-    }
-
-    planningAllocations =
-      (data ??
-        []) as PlanningAllocationRow[]
-  }
-
   const sessionsByLog =
     new Map<
       string,
@@ -1016,154 +747,6 @@ export default async function DashboardPage({
         6
     ).length
 
-  const sourceBackedAllocations =
-    deriveSourceBackedPlanning({
-      year: currentYear,
-      conferences:
-        (conferencesResult.data ??
-          []) as ConferencePlanningSource[],
-      teaching:
-        (teachingResult.data ??
-          []) as TeachingPlanningSource[],
-      blockedEvents:
-        (blockedEventsResult.data ??
-          []) as BlockedEventPlanningSource[],
-      states:
-        (sourceStatesResult.data ??
-          []) as PlanningSourceState[],
-    }).filter(
-      (allocation) =>
-        allocation.period_start ===
-        planningPeriodStart
-    )
-
-  const currentPlanningMilestones =
-    milestones.filter(
-      (milestone) =>
-        milestone.target_date !==
-          null &&
-        milestone.committed_days !==
-          null &&
-        milestone.target_date >=
-          planningPeriodStart &&
-        milestone.target_date <=
-          planningPeriodEnd
-    )
-
-  const milestonePaperIds =
-    new Set(
-      currentPlanningMilestones.map(
-        (milestone) =>
-          milestone.paper_id
-      )
-    )
-
-  const effectivePlanningAllocations =
-    planningAllocations.filter(
-      (allocation) =>
-        !(
-          allocation.allocation_type ===
-            'paper' &&
-          allocation.paper_id !==
-            null &&
-          milestonePaperIds.has(
-            allocation.paper_id
-          )
-        )
-    )
-
-  const milestoneResearchDays =
-    currentPlanningMilestones.reduce(
-      (total, milestone) =>
-        total +
-        (
-          milestone.committed_days ??
-          0
-        ),
-      0
-    )
-
-  const legacyResearchDays =
-    effectivePlanningAllocations
-      .filter(
-        (allocation) =>
-          allocation.allocation_type ===
-          'paper'
-      )
-      .reduce(
-        (
-          total,
-          allocation
-        ) =>
-          total +
-          allocation.committed_days,
-        0
-      )
-
-  const researchDays =
-    milestoneResearchDays +
-    legacyResearchDays
-
-  const legacyBlockedDays =
-    effectivePlanningAllocations
-      .filter(
-        (allocation) =>
-          allocation.allocation_type ===
-          'blocked'
-      )
-      .reduce(
-        (
-          total,
-          allocation
-        ) =>
-          total +
-          allocation.committed_days,
-        0
-      )
-
-  const sourceBlockedDays =
-    sourceBackedAllocations.reduce(
-      (total, allocation) =>
-        total +
-        allocation.committed_days,
-      0
-    )
-
-  const blockedDays =
-    legacyBlockedDays +
-    sourceBlockedDays
-
-  const totalPlannedDays =
-    researchDays +
-    blockedDays
-
-  const researchPlannedMinutes =
-    researchDays *
-    MINUTES_PER_PLANNED_DAY
-
-  const blockedPlannedMinutes =
-    blockedDays *
-    MINUTES_PER_PLANNED_DAY
-
-  const flowsavvyCount =
-    currentPlanningMilestones.filter(
-      (milestone) =>
-        milestone.flowsavvy_added
-    ).length +
-    effectivePlanningAllocations.filter(
-      (allocation) =>
-        allocation.flowsavvy_added
-    ).length +
-    sourceBackedAllocations.filter(
-      (allocation) =>
-        allocation.flowsavvy_added
-    ).length
-
-  const flowsavvyTotal =
-    currentPlanningMilestones.length +
-    effectivePlanningAllocations.length +
-    sourceBackedAllocations.length
-
   const overdueMilestones =
     milestones
       .filter(
@@ -1235,11 +818,6 @@ export default async function DashboardPage({
           ? [paper]
           : []
       }
-    )
-
-  const planningTone =
-    getPlanningTone(
-      totalPlannedDays
     )
 
   const workloadPresentation =
@@ -1369,10 +947,82 @@ export default async function DashboardPage({
         10
       )
 
-  const planningPeriodLabel =
-    formatPlanningPeriod(
-      planningPeriodStart,
-      planningPeriodEnd
+  // Same stage groups, labels and colours as the Papers page summary cards.
+  const pipelineStages =
+    [
+      {
+        label:
+          'Writing / reframing',
+        href:
+          '/papers?status=writing-reframing',
+        statuses: [
+          'writing',
+          'reframing',
+        ],
+        className:
+          'border-orange-200 bg-orange-50 hover:border-orange-300 hover:bg-orange-100/70',
+        labelClass:
+          'text-orange-800',
+        valueClass:
+          'text-orange-950',
+      },
+      {
+        label:
+          'Review / revision',
+        href:
+          '/papers?status=review-revision',
+        statuses: [
+          'under-review',
+          'revise-round',
+        ],
+        className:
+          'border-yellow-200 bg-yellow-50 hover:border-yellow-300 hover:bg-yellow-100/70',
+        labelClass:
+          'text-yellow-800',
+        valueClass:
+          'text-yellow-950',
+      },
+      {
+        label:
+          'VOR typesetting',
+        href:
+          '/papers?status=vor-typesetting',
+        statuses: [
+          'vor-typesetting',
+        ],
+        className:
+          'border-sky-200 bg-sky-50 hover:border-sky-300 hover:bg-sky-100/70',
+        labelClass:
+          'text-sky-800',
+        valueClass:
+          'text-sky-950',
+      },
+      {
+        label:
+          'Standby',
+        href:
+          '/papers?status=standby',
+        statuses: [
+          'standby',
+        ],
+        className:
+          'border-gray-200 bg-gray-50 hover:border-gray-300 hover:bg-gray-100',
+        labelClass:
+          'text-gray-700',
+        valueClass:
+          'text-gray-900',
+      },
+    ].map(
+      (stage) => ({
+        ...stage,
+        count:
+          activePapers.filter(
+            (paper) =>
+              stage.statuses.includes(
+                paper.status
+              )
+          ).length,
+      })
     )
 
   return (
@@ -1596,7 +1246,7 @@ export default async function DashboardPage({
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-3">
           <div
             className={`rounded-lg border px-4 py-4 ${workloadPresentation.className}`}
           >
@@ -1690,349 +1340,307 @@ export default async function DashboardPage({
               above 6
             </div>
           </div>
-        </div>
-      </section>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section className="rounded-lg border border-oxford-stone bg-white p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="text-xs font-medium uppercase tracking-wide text-oxford-ash">
-                Current planning
-                period
-              </div>
-
-              <h2 className="mt-1 font-serif text-xl font-semibold text-oxford-blue">
-                {
-                  planningPeriodLabel
-                }
-              </h2>
-            </div>
-
-            <span
-              className={`rounded-full border px-2.5 py-1 text-xs font-medium ${planningTone.className}`}
-            >
-              {
-                planningTone.label
-              }
-            </span>
-          </div>
-
-          <div className="mt-5 grid grid-cols-3 gap-3">
-            <div className="rounded-lg border border-oxford-stone bg-oxford-shell px-3 py-3">
-              <div className="text-xs uppercase tracking-wide text-oxford-ash">
-                Research
-              </div>
-
-              <div className="mt-1 font-serif text-lg font-semibold text-oxford-blue">
-                {formatDuration(
-                  researchPlannedMinutes
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-oxford-stone bg-oxford-shell px-3 py-3">
-              <div className="text-xs uppercase tracking-wide text-oxford-ash">
-                Blocked
-              </div>
-
-              <div className="mt-1 font-serif text-lg font-semibold text-oxford-blue">
-                {formatDuration(
-                  blockedPlannedMinutes
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-oxford-stone bg-oxford-shell px-3 py-3">
-              <div className="text-xs uppercase tracking-wide text-oxford-ash">
-                FlowSavvy
-              </div>
-
-              <div className="mt-1 font-serif text-lg font-semibold text-oxford-blue">
-                {
-                  flowsavvyCount
-                }
-                /
-                {
-                  flowsavvyTotal
-                }
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-oxford-shell">
-            <div
-              className="h-full rounded-full bg-oxford-blue"
-              style={{
-                width: `${Math.min(
-                  100,
-                  (
-                    totalPlannedDays /
-                    15
-                  ) *
-                    100
-                )}%`,
-              }}
-            />
-          </div>
-
-          <div className="mt-4">
-            <ButtonLink
-              href={`/planning?period=${planningPeriodStart}`}
-              variant="secondary"
-            >
-              Open planning
-            </ButtonLink>
-          </div>
-        </section>
-
-        <section
-          className={
-            overdueMilestones.length > 0
-              ? 'rounded-lg border border-orange-300 bg-orange-50 p-5 shadow-sm'
-              : 'rounded-lg border border-oxford-stone bg-white p-5'
-          }
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div
-                className={
-                  overdueMilestones.length > 0
-                    ? 'text-xs font-medium uppercase tracking-wide text-orange-700'
-                    : 'text-xs font-medium uppercase tracking-wide text-oxford-ash'
-                }
-              >
-                Milestones
-              </div>
-
-              <h2
-                className={
-                  overdueMilestones.length > 0
-                    ? 'mt-1 font-serif text-xl font-semibold text-orange-900'
-                    : 'mt-1 font-serif text-xl font-semibold text-oxford-blue'
-                }
-              >
-                Overdue milestones
-              </h2>
-            </div>
-
-            <span
-              className={
-                overdueMilestones.length >
-                0
-                  ? 'rounded-full border border-orange-300 bg-orange-100 px-2.5 py-1 text-xs font-medium text-orange-900'
-                  : 'rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-800'
-              }
-            >
-              {overdueMilestones.length >
-              0
-                ? 'Needs attention'
-                : 'Clear'}
-            </span>
-          </div>
 
           <div
             className={
               overdueMilestones.length > 0
-                ? 'mt-5 font-serif text-4xl font-semibold text-orange-900'
-                : 'mt-5 font-serif text-4xl font-semibold text-oxford-blue'
+                ? 'rounded-lg border border-orange-300 bg-orange-50 px-4 py-4'
+                : 'rounded-lg border border-green-200 bg-green-50 px-4 py-4'
             }
           >
-            {
-              overdueMilestones.length
-            }
-          </div>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div
+                  className={
+                    overdueMilestones.length > 0
+                      ? 'text-xs font-medium uppercase tracking-wide text-orange-700'
+                      : 'text-xs font-medium uppercase tracking-wide text-green-800'
+                  }
+                >
+                  Overdue milestones
+                </div>
 
-          {oldestOverdueMilestone &&
-          oldestOverdueDays !== null ? (
-            <p className="mt-3 text-sm leading-6 text-orange-950">
-              Oldest:{' '}
-              <span className="font-medium">
-                {
-                  oldestOverdueMilestone.title
-                }
-              </span>
-              {' · '}
-              {oldestOverdueDays}{' '}
-              {oldestOverdueDays === 1
-                ? 'day'
-                : 'days'}{' '}
-              overdue ·{' '}
-              {formatDate(
-                oldestOverdueMilestone.target_date
-              )}
-            </p>
-          ) : (
-            <p className="mt-3 text-sm text-oxford-ash">
-              No planned milestones
-              are overdue.
-            </p>
-          )}
-
-          <p
-            className={
-              overdueMilestones.length > 0
-                ? 'mt-3 text-xs leading-5 text-orange-800'
-                : 'mt-3 text-xs leading-5 text-oxford-ash'
-            }
-          >
-            Counts planned milestones
-            with target dates before
-            today. Completed and
-            cancelled milestones are
-            excluded.
-          </p>
-
-          {overduePapers.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {overduePapers.map(
-                (paper) => (
-                  <Link
-                    key={paper.id}
-                    href={`/papers/${paper.id}`}
-                    className="rounded-full border border-orange-300 bg-white px-2.5 py-1 text-xs font-medium text-orange-900 transition hover:border-orange-400 hover:bg-orange-100"
-                  >
-                    {paper.short_title}
-                  </Link>
-                )
-              )}
-            </div>
-          )}
-        </section>
-
-        <section className="rounded-lg border border-oxford-stone bg-white p-5 xl:col-span-2">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="text-xs font-medium uppercase tracking-wide text-oxford-ash">
-                Research pipeline
+                <div
+                  className={
+                    overdueMilestones.length > 0
+                      ? 'mt-1 font-serif text-2xl font-semibold text-orange-900'
+                      : 'mt-1 font-serif text-2xl font-semibold text-green-950'
+                  }
+                >
+                  {
+                    overdueMilestones.length
+                  }
+                </div>
               </div>
 
-              <h2 className="mt-1 font-serif text-xl font-semibold text-oxford-blue">
-                Papers requiring
-                attention
-              </h2>
+              <span
+                className={
+                  overdueMilestones.length > 0
+                    ? 'rounded-full border border-current/20 px-2.5 py-1 text-xs font-medium text-orange-700'
+                    : 'rounded-full border border-current/20 px-2.5 py-1 text-xs font-medium text-green-800'
+                }
+              >
+                {overdueMilestones.length >
+                0
+                  ? 'Needs attention'
+                  : 'Clear'}
+              </span>
             </div>
 
-            <ButtonLink
-              href="/papers"
-              variant="secondary"
-            >
-              All papers
-            </ButtonLink>
+            {oldestOverdueMilestone &&
+            oldestOverdueDays !== null ? (
+              <div className="mt-2 text-xs text-orange-800">
+                Oldest:{' '}
+                <span className="font-medium">
+                  {
+                    oldestOverdueMilestone.title
+                  }
+                </span>
+                {' · '}
+                {oldestOverdueDays}{' '}
+                {oldestOverdueDays === 1
+                  ? 'day'
+                  : 'days'}{' '}
+                overdue
+              </div>
+            ) : (
+              <div className="mt-2 text-xs text-green-800">
+                No planned milestone
+                is past its target
+                date.
+              </div>
+            )}
+
+            {overduePapers.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {overduePapers.map(
+                  (paper) => (
+                    <Link
+                      key={paper.id}
+                      href={`/papers/${paper.id}`}
+                      className="rounded-full border border-orange-300 bg-white px-2 py-0.5 text-xs font-medium text-orange-900 transition hover:border-orange-400 hover:bg-orange-100"
+                    >
+                      {paper.short_title}
+                    </Link>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-oxford-stone bg-white p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="text-xs font-medium uppercase tracking-wide text-oxford-ash">
+              Research pipeline
+            </div>
+
+            <h2 className="mt-1 font-serif text-xl font-semibold text-oxford-blue">
+              Papers requiring
+              attention
+            </h2>
           </div>
 
-          {papersForAttention.length ===
-          0 ? (
-            <p className="mt-5 text-sm text-oxford-ash">
-              No active papers to
-              display.
-            </p>
-          ) : (
-            <div className="mt-5 grid gap-x-8 xl:grid-cols-2">
-              {[
-                papersForAttention.slice(
-                  0,
-                  5
-                ),
-                papersForAttention.slice(
-                  5,
-                  10
-                ),
-              ].map(
-                (
-                  column,
-                  columnIndex
-                ) => (
-                  <div
-                    key={
-                      columnIndex
-                    }
-                    className="divide-y divide-oxford-stone"
-                  >
-                    {column.map(
-                      (
-                        paper,
-                        paperIndex
-                      ) => {
-                        const milestone =
-                          nextMilestoneByPaper.get(
+          <ButtonLink
+            href="/papers"
+            variant="secondary"
+          >
+            All papers
+          </ButtonLink>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {pipelineStages.map(
+            (stage) => (
+              <Link
+                key={stage.href}
+                href={stage.href}
+                className={`flex items-baseline justify-between gap-2 rounded-lg border px-3 py-2 transition ${stage.className}`}
+              >
+                <span
+                  className={`text-xs font-medium uppercase tracking-wide ${stage.labelClass}`}
+                >
+                  {stage.label}
+                </span>
+
+                <span
+                  className={`font-serif text-lg font-semibold ${stage.valueClass}`}
+                >
+                  {stage.count}
+                </span>
+              </Link>
+            )
+          )}
+        </div>
+
+        {papersForAttention.length ===
+        0 ? (
+          <p className="mt-5 text-sm text-oxford-ash">
+            No active papers to
+            display.
+          </p>
+        ) : (
+          <div className="mt-5 grid gap-x-8 xl:grid-cols-2">
+            {[
+              papersForAttention.slice(
+                0,
+                5
+              ),
+              papersForAttention.slice(
+                5,
+                10
+              ),
+            ].map(
+              (
+                column,
+                columnIndex
+              ) => (
+                <div
+                  key={
+                    columnIndex
+                  }
+                  className="divide-y divide-oxford-stone"
+                >
+                  {column.map(
+                    (
+                      paper,
+                      paperIndex
+                    ) => {
+                      const milestone =
+                        nextMilestoneByPaper.get(
+                          paper.id
+                        )
+
+                      const cue =
+                        milestone?.target_date
+                          ? getDeadlineCue(
+                              today,
+                              milestone.target_date
+                            )
+                          : null
+
+                      const priority =
+                        columnIndex *
+                          5 +
+                        paperIndex +
+                        1
+
+                      return (
+                        <Link
+                          key={
                             paper.id
-                          )
-
-                        const priority =
-                          columnIndex *
-                            5 +
-                          paperIndex +
-                          1
-
-                        return (
-                          <Link
-                            key={
-                              paper.id
+                          }
+                          href={`/papers/${paper.id}`}
+                          className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:text-oxford-blue"
+                        >
+                          <div className="w-5 shrink-0 pt-0.5 text-right text-xs font-medium tabular-nums text-oxford-ash">
+                            {
+                              priority
                             }
-                            href={`/papers/${paper.id}`}
-                            className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:text-oxford-blue"
-                          >
-                            <div className="w-5 shrink-0 pt-0.5 text-right text-xs font-medium tabular-nums text-oxford-ash">
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate font-medium text-oxford-blue">
                               {
-                                priority
+                                paper.short_title
                               }
                             </div>
 
-                            <div className="min-w-0 flex-1">
-                              <div className="truncate font-medium text-oxford-blue">
+                            {milestone ? (
+                              <div className="mt-1 text-xs text-oxford-ash">
                                 {
-                                  paper.short_title
+                                  milestone.title
                                 }
-                              </div>
+                                {' · '}
+                                {formatDate(
+                                  milestone.target_date
+                                )}
 
-                              {milestone ? (
-                                <div className="mt-1 text-xs text-oxford-ash">
+                                {cue && (
+                                  <>
+                                    {' · '}
+                                    <span
+                                      className={
+                                        cue.className
+                                      }
+                                    >
+                                      {
+                                        cue.label
+                                      }
+                                    </span>
+                                  </>
+                                )}
+
+                                {milestone.committed_days !==
+                                  null && (
+                                  <>
+                                    {' · '}
+                                    {
+                                      milestone.committed_days
+                                    }
+                                    d{' '}
+                                    <span
+                                      title={
+                                        milestone.flowsavvy_added
+                                          ? 'In FlowSavvy/Calendar'
+                                          : 'Not yet in FlowSavvy/Calendar'
+                                      }
+                                      className={
+                                        milestone.flowsavvy_added
+                                          ? 'text-green-800'
+                                          : 'text-oxford-ash'
+                                      }
+                                    >
+                                      {milestone.flowsavvy_added
+                                        ? '☑'
+                                        : '☐'}
+                                    </span>
+                                    <span className="sr-only">
+                                      {milestone.flowsavvy_added
+                                        ? 'In FlowSavvy/Calendar'
+                                        : 'Not yet in FlowSavvy/Calendar'}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="mt-1 text-xs text-oxford-ash">
+                                No planned
+                                milestone
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="shrink-0">
+                            <StatusBadge
+                              status={
+                                paper.status
+                              }
+                            />
+
+                            {paper.status ===
+                              'revise-round' &&
+                              paper.revision_round && (
+                                <div className="mt-1 text-right text-xs text-oxford-ash">
+                                  Round{' '}
                                   {
-                                    milestone.title
+                                    paper.revision_round
                                   }
-                                  {' · '}
-                                  {formatDate(
-                                    milestone.target_date
-                                  )}
-                                </div>
-                              ) : (
-                                <div className="mt-1 text-xs text-oxford-ash">
-                                  No planned
-                                  milestone
                                 </div>
                               )}
-                            </div>
-
-                            <div className="shrink-0">
-                              <StatusBadge
-                                status={
-                                  paper.status
-                                }
-                              />
-
-                              {paper.status ===
-                                'revise-round' &&
-                                paper.revision_round && (
-                                  <div className="mt-1 text-right text-xs text-oxford-ash">
-                                    Round{' '}
-                                    {
-                                      paper.revision_round
-                                    }
-                                  </div>
-                                )}
-                            </div>
-                          </Link>
-                        )
-                      }
-                    )}
-                  </div>
-                )
-              )}
-            </div>
-          )}
-        </section>
-      </div>
+                          </div>
+                        </Link>
+                      )
+                    }
+                  )}
+                </div>
+              )
+            )}
+          </div>
+        )}
+      </section>
 
       <CrossModuleAnalyticsSection
         year={

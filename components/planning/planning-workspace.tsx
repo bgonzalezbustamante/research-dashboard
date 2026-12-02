@@ -95,6 +95,7 @@ type PlanningWorkspaceProps = {
   allocations: PlanningAllocation[]
   overlaps: PlanningOverlap[]
   error?: string
+  canEdit: boolean
 }
 
 const blockedEventOptions = [
@@ -378,6 +379,62 @@ function flowPresentation(
   }
 }
 
+// The Owner's control: the status line itself is the submit button, so the
+// card shows one checkbox instead of a status line plus a separate button.
+function FlowSavvyToggle({
+  allocation,
+}: {
+  allocation: PlanningAllocation
+}) {
+  const added =
+    allocation.flowsavvy_count ===
+    allocation.flowsavvy_total
+
+  const partial =
+    !added &&
+    allocation.flowsavvy_count >
+      0
+
+  return (
+    <button
+      type="submit"
+      aria-pressed={
+        added
+          ? true
+          : partial
+            ? 'mixed'
+            : false
+      }
+      title={
+        added
+          ? 'Click to mark as not added to FlowSavvy/Calendar.'
+          : 'Click to mark as added to FlowSavvy/Calendar.'
+      }
+      className={`inline-flex items-center rounded text-left transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxford-blue disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline ${
+        added
+          ? 'font-medium text-green-800'
+          : partial
+            ? 'font-medium text-amber-800'
+            : 'text-oxford-ash hover:text-oxford-blue'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className="mr-1.5 text-base leading-none"
+      >
+        {added
+          ? '☑'
+          : partial
+            ? '◐'
+            : '☐'}
+      </span>
+      {partial
+        ? `Partly in FlowSavvy/Calendar (${allocation.flowsavvy_count}/${allocation.flowsavvy_total})`
+        : 'In FlowSavvy/Calendar'}
+    </button>
+  )
+}
+
 function sourceBadge(
   source: AllocationSource
 ) {
@@ -421,6 +478,7 @@ export default function PlanningWorkspace({
   allocations,
   overlaps,
   error,
+  canEdit,
 }: PlanningWorkspaceProps) {
   const periodOptions =
     getPeriodOptions(
@@ -753,34 +811,123 @@ export default function PlanningWorkspace({
                   )}
 
                   <div className="mt-3 text-sm">
-                    <div
-                      className={
-                        flow.className
-                      }
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mr-1.5"
+                    {canEdit &&
+                    isSource &&
+                    allocation.source_type &&
+                    allocation.source_ids
+                      .length > 0 ? (
+                      <form
+                        action={
+                          setPlanningSourceFlowSavvy
+                        }
                       >
-                        {flow.icon}
-                      </span>
-                      {flow.label}
-                      {allocation.flowsavvy_total >
-                        1 && (
-                        <>
-                          {' '}
-                          (
-                          {
-                            allocation.flowsavvy_count
+                        <input
+                          type="hidden"
+                          name="period_start"
+                          value={periodStart}
+                        />
+                        <input
+                          type="hidden"
+                          name="source_type"
+                          value={
+                            allocation.source_type
                           }
-                          /
-                          {
-                            allocation.flowsavvy_total
-                          }
+                        />
+                        {allocation.source_ids.map(
+                          (sourceId) => (
+                            <input
+                              key={
+                                sourceId
+                              }
+                              type="hidden"
+                              name="source_id"
+                              value={
+                                sourceId
+                              }
+                            />
                           )
-                        </>
-                      )}
-                    </div>
+                        )}
+                        <input
+                          type="hidden"
+                          name="flowsavvy_added"
+                          value={
+                            allocation.flowsavvy_added
+                              ? 'false'
+                              : 'true'
+                          }
+                        />
+
+                        <FlowSavvyToggle
+                          allocation={
+                            allocation
+                          }
+                        />
+                      </form>
+                    ) : canEdit &&
+                      isLegacy ? (
+                      <form
+                        action={
+                          setPlanningAllocationFlowSavvy
+                        }
+                      >
+                        <input
+                          type="hidden"
+                          name="period_start"
+                          value={periodStart}
+                        />
+                        <input
+                          type="hidden"
+                          name="allocation_id"
+                          value={
+                            allocation.id
+                          }
+                        />
+                        <input
+                          type="hidden"
+                          name="flowsavvy_added"
+                          value={
+                            allocation.flowsavvy_added
+                              ? 'false'
+                              : 'true'
+                          }
+                        />
+
+                        <FlowSavvyToggle
+                          allocation={
+                            allocation
+                          }
+                        />
+                      </form>
+                    ) : (
+                      <div
+                        className={
+                          flow.className
+                        }
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mr-1.5"
+                        >
+                          {flow.icon}
+                        </span>
+                        {flow.label}
+                        {allocation.flowsavvy_total >
+                          1 && (
+                          <>
+                            {' '}
+                            (
+                            {
+                              allocation.flowsavvy_count
+                            }
+                            /
+                            {
+                              allocation.flowsavvy_total
+                            }
+                            )
+                          </>
+                        )}
+                      </div>
+                    )}
 
                     {allocation.flowsavvy_added_at && (
                       <div className="mt-0.5 text-xs text-oxford-ash">
@@ -790,113 +937,6 @@ export default function PlanningWorkspace({
                       </div>
                     )}
                   </div>
-
-                  {isSource &&
-                    allocation.source_type &&
-                    allocation.source_ids
-                      .length > 0 && (
-                    <form
-                      action={
-                        setPlanningSourceFlowSavvy
-                      }
-                      className="mt-3"
-                    >
-                      <input
-                        type="hidden"
-                        name="period_start"
-                        value={periodStart}
-                      />
-                      <input
-                        type="hidden"
-                        name="source_type"
-                        value={
-                          allocation.source_type
-                        }
-                      />
-                      {allocation.source_ids.map(
-                        (sourceId) => (
-                          <input
-                            key={
-                              sourceId
-                            }
-                            type="hidden"
-                            name="source_id"
-                            value={
-                              sourceId
-                            }
-                          />
-                        )
-                      )}
-                      <input
-                        type="hidden"
-                        name="flowsavvy_added"
-                        value={
-                          allocation.flowsavvy_added
-                            ? 'false'
-                            : 'true'
-                        }
-                      />
-
-                      <Button
-                        type="submit"
-                        size="compact"
-                        variant={
-                          allocation.flowsavvy_added
-                            ? 'warning'
-                            : 'success'
-                        }
-                      >
-                        {allocation.flowsavvy_added
-                          ? 'Mark not added'
-                          : 'Mark added'}
-                      </Button>
-                    </form>
-                  )}
-
-                  {isLegacy && (
-                    <form
-                      action={
-                        setPlanningAllocationFlowSavvy
-                      }
-                      className="mt-3"
-                    >
-                      <input
-                        type="hidden"
-                        name="period_start"
-                        value={periodStart}
-                      />
-                      <input
-                        type="hidden"
-                        name="allocation_id"
-                        value={
-                          allocation.id
-                        }
-                      />
-                      <input
-                        type="hidden"
-                        name="flowsavvy_added"
-                        value={
-                          allocation.flowsavvy_added
-                            ? 'false'
-                            : 'true'
-                        }
-                      />
-
-                      <Button
-                        type="submit"
-                        size="compact"
-                        variant={
-                          allocation.flowsavvy_added
-                            ? 'warning'
-                            : 'success'
-                        }
-                      >
-                        {allocation.flowsavvy_added
-                          ? 'Mark not added'
-                          : 'Mark added'}
-                      </Button>
-                    </form>
-                  )}
 
                   {isMilestone && (
                     <div className="mt-4 space-y-3 border-t border-oxford-stone pt-3">
@@ -927,6 +967,7 @@ export default function PlanningWorkspace({
                                 </div>
                               </div>
 
+                              {canEdit ? (
                               <form
                                 action={
                                   setMilestoneFlowSavvy
@@ -963,20 +1004,55 @@ export default function PlanningWorkspace({
                                   }
                                 />
 
-                                <Button
+                                <button
                                   type="submit"
-                                  size="compact"
-                                  variant={
+                                  aria-pressed={
                                     milestone.flowsavvy_added
-                                      ? 'warning'
-                                      : 'success'
                                   }
+                                  aria-label="In FlowSavvy/Calendar"
+                                  title={
+                                    milestone.flowsavvy_added
+                                      ? 'In FlowSavvy/Calendar. Click to mark as not added.'
+                                      : 'Not in FlowSavvy/Calendar yet. Click to mark as added.'
+                                  }
+                                  className={`rounded px-1 text-base leading-none transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxford-blue disabled:cursor-not-allowed disabled:opacity-50 ${
+                                    milestone.flowsavvy_added
+                                      ? 'text-green-800'
+                                      : 'text-oxford-ash hover:text-oxford-blue'
+                                  }`}
                                 >
-                                  {milestone.flowsavvy_added
-                                    ? 'Mark not added'
-                                    : 'Mark added'}
-                                </Button>
+                                  <span aria-hidden="true">
+                                    {milestone.flowsavvy_added
+                                      ? '☑'
+                                      : '☐'}
+                                  </span>
+                                </button>
                               </form>
+                              ) : (
+                                <span
+                                  title={
+                                    milestone.flowsavvy_added
+                                      ? 'In FlowSavvy/Calendar'
+                                      : 'Not in FlowSavvy/Calendar yet'
+                                  }
+                                  className={`px-1 text-base leading-none ${
+                                    milestone.flowsavvy_added
+                                      ? 'text-green-800'
+                                      : 'text-oxford-ash'
+                                  }`}
+                                >
+                                  <span aria-hidden="true">
+                                    {milestone.flowsavvy_added
+                                      ? '☑'
+                                      : '☐'}
+                                  </span>
+                                  <span className="sr-only">
+                                    {milestone.flowsavvy_added
+                                      ? 'In FlowSavvy/Calendar'
+                                      : 'Not in FlowSavvy/Calendar yet'}
+                                  </span>
+                                </span>
+                              )}
                             </div>
                           </div>
                         )

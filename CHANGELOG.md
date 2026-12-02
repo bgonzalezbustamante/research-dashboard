@@ -15,9 +15,23 @@
 - The `list_public_paper_milestones()` manifest note now says committed days are a whole number from 1 to 15, matching `list_public_planning_allocations()`. Field names and types are unchanged.
 - `@bgonzalezbustamante/academic-api-client` `0.5.0-beta.1` accepts any milestone `committed_days` from 1 to 15 and still rejects 0 and values above 15. Earlier betas reject milestones outside 5, 10 or 15; no listed consumer reads the milestone feed.
 
+`Dashboard research pipeline`
+
+- Weekly signals now has three KPIs: Gross workload, Coffee and Overdue milestones. The overdue KPI keeps the count, the oldest overdue milestone and links to the papers concerned.
+- Removed the Current planning period card; the Planning page remains the place for period capacity. Its data loading went with it: the Dashboard no longer queries planning periods, planning allocations, conferences, Teaching, blocked events or source-backed Calendar state.
+- The Research pipeline card now sits directly under Weekly signals. A stage strip counts non-archived papers in Writing / reframing, Review / revision, VOR typesetting and Standby, with the Papers page's labels and colours, and links to the matching Papers filter.
+- Each paper's next milestone shows a deadline cue ("in 5 days", "due today" or "3 days overdue" in orange), then its committed days and whether it is in FlowSavvy/Calendar. The selection and order of the top ten are unchanged.
+
+`Planning FlowSavvy toggles`
+
+- On Planning commitment cards, the FlowSavvy/Calendar status line is now the control: the Owner clicks "☐ In FlowSavvy/Calendar" to tick it, or the ticked line to untick it. The separate green and amber "Mark added" / "Mark not added" buttons are gone. A partly added card shows "◐ Partly in FlowSavvy/Calendar (1/2)" and marks all as added when clicked, as before.
+- Each milestone row on a milestone-backed card has a small ☐/☑ toggle in place of its button.
+- The toggles carry `aria-pressed` (`mixed` for a partly added card) and a hover title. Viewers see the same status as plain text: `PlanningWorkspace` now takes `canEdit` from `requireDashboardAccess()`. The server actions are unchanged.
+
 `Maintenance`
 
 - Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
+- `cross-spawn` 7.1.2 (from 7.0.6, lockfile only) for the critical advisory GHSA-ghv9-86vm-4v8m (command injection on Windows when spawning batch files), published 1 Dec. It is a development-only dependency of ESLint; `npm audit` now reports no vulnerabilities, development tooling included.
 
 ## v1.0.0-rc.6 "Steady Orchard"
 

@@ -27,6 +27,15 @@ export const releases: ReleaseNote[] = [
         title: 'Planning',
         items: [
           'Committed days on a milestone can be any number from 1 to 15, instead of only 5, 10 or 15. Leave the field blank for no planning allocation.',
+          'Ticking a commitment as added to FlowSavvy/Calendar is now a single checkbox on each card and milestone, instead of separate Mark added / Mark not added buttons.',
+        ],
+      },
+      {
+        title: 'Dashboard',
+        items: [
+          'Weekly signals now includes Overdue milestones, next to workload and coffee.',
+          'The Research pipeline comes straight after, with a count of papers at each stage and how close each paper’s next milestone is.',
+          'The Current planning period card is gone; the Planning page shows period capacity.',
         ],
       },
     ],
