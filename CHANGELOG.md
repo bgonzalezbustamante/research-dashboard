@@ -18,6 +18,7 @@
 `Maintenance`
 
 - Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
+- `cross-spawn` 7.1.2 (from 7.0.6, lockfile only) for the critical advisory GHSA-ghv9-86vm-4v8m (command injection on Windows when spawning batch files), published 1 Dec. It is a development-only dependency of ESLint; `npm audit` now reports no vulnerabilities, development tooling included.
 
 ## v1.0.0-rc.6 "Steady Orchard"
 
