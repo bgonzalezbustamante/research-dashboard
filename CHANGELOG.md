@@ -15,6 +15,13 @@
 - The `list_public_paper_milestones()` manifest note now says committed days are a whole number from 1 to 15, matching `list_public_planning_allocations()`. Field names and types are unchanged.
 - `@bgonzalezbustamante/academic-api-client` `0.5.0-beta.1` accepts any milestone `committed_days` from 1 to 15 and still rejects 0 and values above 15. Earlier betas reject milestones outside 5, 10 or 15; no listed consumer reads the milestone feed.
 
+`Dashboard research pipeline`
+
+- Weekly signals now has three KPIs: Gross workload, Coffee and Overdue milestones. The overdue KPI keeps the count, the oldest overdue milestone and links to the papers concerned.
+- Removed the Current planning period card; the Planning page remains the place for period capacity. Its data loading went with it: the Dashboard no longer queries planning periods, planning allocations, conferences, Teaching, blocked events or source-backed Calendar state.
+- The Research pipeline card now sits directly under Weekly signals. A stage strip counts non-archived papers in Writing / reframing, Review / revision, VOR typesetting and Standby, with the Papers page's labels and colours, and links to the matching Papers filter.
+- Each paper's next milestone shows a deadline cue ("in 5 days", "due today" or "3 days overdue" in orange), then its committed days and whether it is in FlowSavvy/Calendar. The selection and order of the top ten are unchanged.
+
 `Maintenance`
 
 - Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
