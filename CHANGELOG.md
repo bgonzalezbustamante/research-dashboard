@@ -5,6 +5,7 @@
 ### Summary
 
 - Started `v1.0.0-rc.7 "Winter Spruce"`: a milestone's committed days can be any whole number from 1 to 15.
+- Publications by other authors can carry the same public details as the Owner's Papers, and sites read them through a new Academic API operation.
 
 ### Code changes
 
@@ -27,6 +28,14 @@
 - On Planning commitment cards, the FlowSavvy/Calendar status line is now the control: the Owner clicks "☐ In FlowSavvy/Calendar" to tick it, or the ticked line to untick it. The separate green and amber "Mark added" / "Mark not added" buttons are gone. A partly added card shows "◐ Partly in FlowSavvy/Calendar (1/2)" and marks all as added when clicked, as before.
 - Each milestone row on a milestone-backed card has a small ☐/☑ toggle in place of its button.
 - The toggles carry `aria-pressed` (`mixed` for a partly added card) and a hover title. Viewers see the same status as plain text: `PlanningWorkspace` now takes `canEdit` from `requireDashboardAccess()`. The server actions are unchanged.
+
+`External publication details`
+
+- Migration `20261217085912_add_external_publication_details.sql` adds six optional fields to external publications: citation (up to 2,000 characters), abstract, publication index, and preprint, code and dataset links. They follow the rules of the Owner's Papers, enforced by check constraints.
+- The Owner fills them in on the Other papers tab, under Public details. Approve and publish keeps them, the Access audit trail records them, and Website Editors neither see nor change them. `create_external_publication()` and `update_external_publication()` gain six optional parameters; their earlier signatures are dropped.
+- Added `list_public_external_publication_details()` to Public RPC v1 (twenty-one operations). It returns the slug and the six fields of every Public external publication. The existing feeds are unchanged, because earlier clients reject a field they do not know.
+- `check:public-api` expects the new operation and requires both publication-index constraints to hold the same values; live, it requires the details and the external feed to return the same slugs. The new `supabase/tests/rc7_external_publication_details_policies.sql` covers privacy, validation, roles and auditing.
+- `@bgonzalezbustamante/academic-api-client` `0.6.0-beta.1` adds `listPublicExternalPublicationDetails()`, `parsePublicExternalPublicationDetailsList()` and the `PublicExternalPublicationDetails` type. Tests: 39, up from 37.
 
 `Maintenance`
 

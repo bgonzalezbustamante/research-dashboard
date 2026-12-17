@@ -133,6 +133,13 @@ const auditFieldLabels: Record<
   language: 'language',
   visibility: 'visibility',
   slug: 'slug',
+  citation: 'citation',
+  abstract: 'abstract',
+  publication_index:
+    'publication index',
+  preprint_url: 'preprint link',
+  github_url: 'code link',
+  dataset_url: 'dataset link',
   project_ids: 'Projects',
   collection_ids: 'collections',
 }

@@ -705,6 +705,50 @@
             "External publications never appear in list_public_papers() or get_public_paper().",
             "publication_year is always present; publication_date is optional and, when present, falls in that year. Rows are ordered by most recent publication first, then title."
           ]
+        },
+        {
+          "name": "list_public_external_publication_details",
+          "signature": "list_public_external_publication_details()",
+          "kind": "Listing",
+          "purpose": "Lists the optional citation, abstract, publication index and resource links of every public external publication.",
+          "parameters": [],
+          "fields": [
+            {
+              "name": "slug",
+              "type": "text"
+            },
+            {
+              "name": "citation",
+              "type": "text"
+            },
+            {
+              "name": "abstract",
+              "type": "text"
+            },
+            {
+              "name": "publication_index",
+              "type": "text"
+            },
+            {
+              "name": "preprint_url",
+              "type": "text"
+            },
+            {
+              "name": "github_url",
+              "type": "text"
+            },
+            {
+              "name": "dataset_url",
+              "type": "text"
+            }
+          ],
+          "detailOnly": [],
+          "listingOnly": [],
+          "notes": [
+            "slug matches list_public_external_publications() and, for external rows, publication_slug in the collection and Project feeds. Every public external publication has one row.",
+            "Every field except slug is null until the owner fills it in. The values follow the same rules as the owner's own Papers.",
+            "citation may use **bold** and *italics*; abstract may use Markdown and LaTeX-style math. Rows are ordered by slug."
+          ]
         }
       ]
     },
