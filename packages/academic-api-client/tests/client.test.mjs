@@ -333,18 +333,35 @@ test('reference client fetches and validates project publications', async () => 
           error: null,
         }
       }
+      if (name === 'list_public_external_publication_details') {
+        return {
+          data: [{
+            slug: 'partner-report',
+            citation: null,
+            abstract: 'What the report finds.',
+            publication_index: null,
+            preprint_url: null,
+            github_url: null,
+            dataset_url: 'https://example.org/data',
+          }],
+          error: null,
+        }
+      }
       throw new Error('Unexpected RPC')
     },
   })
 
   const publications = await api.listPublicProjectPublications()
   const library = await api.listPublicExternalPublications()
+  const details = await api.listPublicExternalPublicationDetails()
 
   assert.equal(publications[0].authorship, 'external')
   assert.equal(library[0].slug, publications[0].publication_slug)
+  assert.equal(details[0].slug, library[0].slug)
   assert.deepEqual(calls, [
     { name: 'list_public_project_publications', args: undefined },
     { name: 'list_public_external_publications', args: undefined },
+    { name: 'list_public_external_publication_details', args: undefined },
   ])
 })
 
