@@ -235,6 +235,7 @@ function assertManifest(contract) {
     'list_public_planning_allocations',
     'list_public_project_publications',
     'list_public_external_publications',
+    'list_public_external_publication_details',
     'list_public_collection_publications',
     'get_public_signed_document',
     'get_public_signed_document_by_sha256',
@@ -469,6 +470,36 @@ function assertMigrations(contract, operations, corpus) {
     }
   }
 
+  // External publications keep their own copy of the Paper publication-index
+  // constraint, so both must hold the published values.
+  const publicationIndex =
+    contract.controlledVocabularies.find(
+      (vocabulary) =>
+        vocabulary.id === 'publication-index'
+    )
+
+  const externalIndexValues = quotedValues(
+    vocabularyMigrationBlock(corpus, {
+      id: 'external-publication-index',
+      constraint:
+        'external_publications_publication_index_check',
+    })
+  )
+
+  if (
+    !sameArray(
+      externalIndexValues,
+      publicationIndex.values
+    )
+  ) {
+    fail(
+      'External publication index values differ from the published vocabulary.\nExpected: ' +
+        publicationIndex.values.join(', ') +
+        '\nActual: ' +
+        externalIndexValues.join(', ')
+    )
+  }
+
   console.log('✓ RPC return shapes match migrations')
   console.log('✓ Controlled vocabularies match migrations')
 }
@@ -483,7 +514,7 @@ const AUTHENTICATED_RPCS = [
   'consolidate_activity_labels(uuid, uuid, text)',
   'consolidate_location_labels(uuid, uuid, text)',
   'create_access_invitation(text, boolean, uuid[])',
-  'create_external_publication(text, text[], integer, date, text, text, text, text, text, text, uuid[], uuid[])',
+  'create_external_publication(text, text[], integer, date, text, text, text, text, text, text, uuid[], uuid[], text, text, text, text, text, text)',
   'create_my_external_publication(text, text[], integer, date, text, text, text, text)',
   'create_paper_with_details(text, text, text, text, smallint, text, text, date, date, jsonb, jsonb)',
   'create_project_with_details(text, text, text, text, text, text, text, integer, integer, text, text, text, boolean, text, text, uuid[], uuid[], uuid[])',
@@ -510,7 +541,7 @@ const AUTHENTICATED_RPCS = [
   'set_default_location_label(uuid)',
   'set_paper_collections(uuid, uuid[])',
   'set_website_editor_paper_assignments(uuid, uuid[])',
-  'update_external_publication(uuid, text, text[], integer, date, text, text, text, text, text, text, uuid[], uuid[])',
+  'update_external_publication(uuid, text, text[], integer, date, text, text, text, text, text, text, uuid[], uuid[], text, text, text, text, text, text)',
   'update_my_external_publication(uuid, text, text[], integer, date, text, text, text, text)',
   'update_paper_website_content(uuid, text, text)',
   'update_paper_with_details(uuid, text, text, text, text, smallint, text, text, date, date, jsonb, jsonb)',
@@ -1063,6 +1094,22 @@ async function liveCheck() {
         ]
       )
     )
+
+  const externalDetails =
+    await api.listPublicExternalPublicationDetails()
+
+  if (
+    !sameArray(
+      externalDetails
+        .map((row) => row.slug)
+        .sort(),
+      [...externalBySlug.keys()].sort()
+    )
+  ) {
+    fail(
+      'list_public_external_publication_details() and list_public_external_publications() return different slugs.'
+    )
+  }
 
   for (const row of externalPublications) {
     if (

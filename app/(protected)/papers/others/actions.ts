@@ -346,7 +346,7 @@ export async function approveExternalPublication(
   } = await supabase
     .from('external_publications')
     .select(
-      'title, authors, venue, publication_year, published_on, doi_url, publication_url, language, visibility, updated_at'
+      'title, authors, venue, publication_year, published_on, doi_url, publication_url, language, visibility, updated_at, citation, abstract, publication_index, preprint_url, github_url, dataset_url'
     )
     .eq('id', id)
     .eq('owner_id', access.ownerId)
@@ -384,7 +384,8 @@ export async function approveExternalPublication(
   }
 
   // Publishing reuses the Owner update RPC so visibility, slug, collections
-  // and Projects change together in one transaction.
+  // and Projects change together in one transaction. The RPC replaces every
+  // field, so the public details are sent back as they are.
   const { error } =
     await supabase.rpc(
       'update_external_publication',
@@ -413,6 +414,18 @@ export async function approveExternalPublication(
             formData,
             'collection_id'
           ),
+        p_citation:
+          publication.citation,
+        p_abstract:
+          publication.abstract,
+        p_publication_index:
+          publication.publication_index,
+        p_preprint_url:
+          publication.preprint_url,
+        p_github_url:
+          publication.github_url,
+        p_dataset_url:
+          publication.dataset_url,
       }
     )
 

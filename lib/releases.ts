@@ -38,6 +38,12 @@ export const releases: ReleaseNote[] = [
           'The Current planning period card is gone; the Planning page shows period capacity.',
         ],
       },
+      {
+        title: 'Other papers',
+        items: [
+          'Publications by other authors can have a citation, an abstract, a publication index, and preprint, code and dataset links, like your own papers. Partner sites can show them.',
+        ],
+      },
     ],
   },
   {

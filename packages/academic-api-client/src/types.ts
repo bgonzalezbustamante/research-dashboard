@@ -187,6 +187,16 @@ export type PublicExternalPublication = {
   collection_slugs: string[]
 }
 
+export type PublicExternalPublicationDetails = {
+  slug: string
+  citation: string | null
+  abstract: string | null
+  publication_index: PublicationIndex | null
+  preprint_url: string | null
+  github_url: string | null
+  dataset_url: string | null
+}
+
 export type PublicCollectionPublication = {
   collection_slug: string
   authorship: PublicationAuthorship
@@ -351,6 +361,13 @@ export type PublicExternalPublicationContractKeysMatch = Assert<
   KeysEqual<
     PublicExternalPublication,
     typeof RPC_FIELDS.list_public_external_publications
+  >
+>
+
+export type PublicExternalPublicationDetailsContractKeysMatch = Assert<
+  KeysEqual<
+    PublicExternalPublicationDetails,
+    typeof RPC_FIELDS.list_public_external_publication_details
   >
 >
 

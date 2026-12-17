@@ -4,6 +4,7 @@ import {
   type ExternalPublicationCollectionRow,
   type ExternalPublicationRow,
 } from '@/lib/papers/external-publications'
+import { publicationIndexes } from '@/lib/website/paper-content'
 
 export type ProjectOption = {
   id: string
@@ -26,6 +27,7 @@ export default function ExternalPublicationForm({
   showVisibility = true,
   showProjects = true,
   showCollections = true,
+  showDetails = true,
   collections = [],
   linkedCollectionIds = [],
   websiteEditable = false,
@@ -40,6 +42,7 @@ export default function ExternalPublicationForm({
   showVisibility?: boolean
   showProjects?: boolean
   showCollections?: boolean
+  showDetails?: boolean
   collections?: ExternalPublicationCollectionRow[]
   linkedCollectionIds?: string[]
   websiteEditable?: boolean
@@ -320,6 +323,13 @@ export default function ExternalPublicationForm({
         </div>
         )}
 
+        {showDetails && (
+          <PublicDetailsFields
+            prefix={prefix}
+            publication={publication}
+          />
+        )}
+
         {showCollections && (
           <CollectionCheckboxes
             collections={collections}
@@ -345,6 +355,160 @@ export default function ExternalPublicationForm({
         </Button>
       </div>
     </form>
+  )
+}
+
+const detailLinks = [
+  {
+    name: 'preprint_url',
+    label: 'Preprint URL',
+  },
+  {
+    name: 'github_url',
+    label: 'Code URL',
+  },
+  {
+    name: 'dataset_url',
+    label: 'Dataset URL',
+  },
+] as const
+
+// Grid children for the optional public details, which follow the rules of
+// the Owner's Papers. Owner-only: Website Editors never see them.
+function PublicDetailsFields({
+  prefix,
+  publication,
+}: {
+  prefix: string
+  publication?: ExternalPublicationRow
+}) {
+  return (
+    <>
+      <div className="border-t border-oxford-stone pt-5 md:col-span-2 xl:col-span-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-serif text-lg font-semibold text-oxford-blue">
+            Public details
+          </h3>
+
+          <span className="rounded-full border border-oxford-stone bg-oxford-off-white px-2 py-0.5 text-xs font-medium text-oxford-ash">
+            Optional
+          </span>
+        </div>
+
+        <p className="mt-2 text-xs leading-5 text-oxford-ash">
+          Shown by consuming sites
+          once the publication is
+          Public, like the details of
+          your own Papers.
+        </p>
+      </div>
+
+      <div className="md:col-span-2 xl:col-span-4">
+        <label
+          htmlFor={`${prefix}-citation`}
+          className={labelClass}
+        >
+          Citation
+        </label>
+
+        <textarea
+          id={`${prefix}-citation`}
+          name="citation"
+          rows={3}
+          maxLength={2000}
+          defaultValue={
+            publication?.citation ?? ''
+          }
+          placeholder="Enter the preferred citation exactly as it should appear on the public site."
+          className={inputClass}
+        />
+
+        <p className="mt-1 text-xs text-oxford-ash">
+          Use **title** for bold and
+          *venue* for italics. Up to
+          2,000 characters.
+        </p>
+      </div>
+
+      <div className="md:col-span-2 xl:col-span-4">
+        <label
+          htmlFor={`${prefix}-abstract`}
+          className={labelClass}
+        >
+          Abstract
+        </label>
+
+        <textarea
+          id={`${prefix}-abstract`}
+          name="abstract"
+          rows={6}
+          defaultValue={
+            publication?.abstract ?? ''
+          }
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor={`${prefix}-publication-index`}
+          className={labelClass}
+        >
+          Publication index
+        </label>
+
+        <select
+          id={`${prefix}-publication-index`}
+          name="publication_index"
+          defaultValue={
+            publication?.publication_index ??
+            ''
+          }
+          className={inputClass}
+        >
+          <option value="">
+            Not specified
+          </option>
+          {publicationIndexes.map(
+            (publicationIndex) => (
+              <option
+                key={publicationIndex}
+                value={publicationIndex}
+              >
+                {publicationIndex}
+              </option>
+            )
+          )}
+        </select>
+      </div>
+
+      {detailLinks.map(
+        (link) => (
+          <div key={link.name}>
+            <label
+              htmlFor={`${prefix}-${link.name}`}
+              className={labelClass}
+            >
+              {link.label}
+            </label>
+
+            <input
+              id={`${prefix}-${link.name}`}
+              name={link.name}
+              type="url"
+              maxLength={2048}
+              defaultValue={
+                publication?.[
+                  link.name
+                ] ?? ''
+              }
+              placeholder="https://..."
+              className={inputClass}
+            />
+          </div>
+        )
+      )}
+    </>
   )
 }
 

@@ -136,6 +136,7 @@ export default async function EditorPublicationsPage({
             showVisibility={false}
             showProjects={false}
             showCollections={false}
+            showDetails={false}
             websiteEditable
             submitLabel="Add publication"
           />
@@ -223,6 +224,9 @@ export default async function EditorPublicationsPage({
                         false
                       }
                       showCollections={
+                        false
+                      }
+                      showDetails={
                         false
                       }
                       websiteEditable

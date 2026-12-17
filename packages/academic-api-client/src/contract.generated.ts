@@ -111,6 +111,15 @@ export const RPC_FIELDS = {
     "project_slugs",
     "collection_slugs"
   ],
+  "list_public_external_publication_details": [
+    "slug",
+    "citation",
+    "abstract",
+    "publication_index",
+    "preprint_url",
+    "github_url",
+    "dataset_url"
+  ],
   "list_public_collection_publications": [
     "collection_slug",
     "authorship",
@@ -264,6 +273,7 @@ export const RPC_PARAMETERS = {
   ],
   "list_public_project_publications": [],
   "list_public_external_publications": [],
+  "list_public_external_publication_details": [],
   "list_public_collection_publications": [],
   "list_public_conference_presentations": [],
   "list_public_teaching": [],

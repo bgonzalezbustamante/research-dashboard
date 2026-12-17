@@ -83,6 +83,21 @@ const publications = sortPublicationsByDate(
 
 Pass `'own'` or `'external'` as a third argument to keep one authorship only. `list_public_external_publications()` still returns every Public external publication with its `collection_slugs`, and `filterExternalPublicationsByCollection()` selects from it, for sites that show only other people's papers.
 
+`listPublicExternalPublicationDetails()` adds the optional details of the external publications: citation, abstract, publication index, and preprint, code and dataset links. Join it to the feeds by slug. Every field except `slug` is `null` until the Owner fills it in:
+
+```ts
+const details = new Map(
+  (await academicApi.listPublicExternalPublicationDetails()).map((row) => [
+    row.slug,
+    row,
+  ])
+)
+
+const abstract = details.get(publication.publication_slug)?.abstract ?? null
+```
+
+The details come from a separate operation because earlier versions of this package reject a feed with a field they do not know.
+
 For a Project page, `list_public_project_publications()` lists the Owner's own Public Papers (`authorship = 'own'`) and the Public external publications linked to each public Project (`authorship = 'external'`):
 
 ```ts

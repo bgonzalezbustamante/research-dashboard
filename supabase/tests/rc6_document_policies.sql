@@ -477,6 +477,7 @@ declare
     'list_public_availability',
     'list_public_collection_publications',
     'list_public_conference_presentations',
+    'list_public_external_publication_details',
     'list_public_external_publications',
     'list_public_paper_milestones',
     'list_public_papers',

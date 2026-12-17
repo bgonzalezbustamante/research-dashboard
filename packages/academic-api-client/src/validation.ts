@@ -26,6 +26,7 @@ import type {
   PublicPaperDetail,
   PublicProject,
   PublicExternalPublication,
+  PublicExternalPublicationDetails,
   PublicCollectionPublication,
   PublicProjectPublication,
   PublicSoftwareItem,
@@ -1155,6 +1156,84 @@ export function parsePublicExternalPublicationList(
   ) {
     fail(
       'list_public_external_publications response',
+      'expected unique slugs'
+    )
+  }
+
+  return rows
+}
+
+function parsePublicExternalPublicationDetails(
+  value: unknown,
+  path: string
+): PublicExternalPublicationDetails {
+  assertRecord(value, path)
+  assertExactKeys(
+    value,
+    RPC_FIELDS.list_public_external_publication_details,
+    path
+  )
+
+  assertPublicSlug(
+    value.slug,
+    `${path}.slug`
+  )
+
+  for (const field of [
+    'citation',
+    'abstract',
+  ] as const) {
+    if (value[field] !== null) {
+      assertString(
+        value[field],
+        `${path}.${field}`
+      )
+    }
+  }
+
+  assertNullableControlledValue<PublicationIndex>(
+    value.publication_index,
+    CONTROLLED_VOCABULARIES[
+      'publication-index'
+    ],
+    `${path}.publication_index`
+  )
+
+  for (const field of [
+    'preprint_url',
+    'github_url',
+    'dataset_url',
+  ] as const) {
+    assertNullableHttpUrl(
+      value[field],
+      `${path}.${field}`
+    )
+  }
+
+  return value as unknown as PublicExternalPublicationDetails
+}
+
+export function parsePublicExternalPublicationDetailsList(
+  payload: unknown
+): PublicExternalPublicationDetails[] {
+  const rows =
+    parseArray(
+      payload,
+      'list_public_external_publication_details response',
+      parsePublicExternalPublicationDetails
+    )
+
+  const slugs =
+    rows.map(
+      (row) => row.slug
+    )
+
+  if (
+    new Set(slugs).size !==
+    slugs.length
+  ) {
+    fail(
+      'list_public_external_publication_details response',
       'expected unique slugs'
     )
   }

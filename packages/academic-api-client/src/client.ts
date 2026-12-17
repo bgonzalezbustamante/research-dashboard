@@ -6,6 +6,7 @@ import type {
   PublicPaperDetail,
   PublicPaperMilestone,
   PublicExternalPublication,
+  PublicExternalPublicationDetails,
   PublicCollectionPublication,
   PublicProjectPublication,
   PublicPlanningAllocation,
@@ -24,6 +25,7 @@ import {
   parsePublicPaperDetailResponse,
   parsePublicPaperList,
   parsePublicPaperMilestoneList,
+  parsePublicExternalPublicationDetailsList,
   parsePublicExternalPublicationList,
   parsePublicCollectionPublicationList,
   parsePublicProjectPublicationList,
@@ -170,6 +172,9 @@ export type AcademicApiClient = {
   >
   listPublicExternalPublications(): Promise<
     PublicExternalPublication[]
+  >
+  listPublicExternalPublicationDetails(): Promise<
+    PublicExternalPublicationDetails[]
   >
   listPublicCollectionPublications(): Promise<
     PublicCollectionPublication[]
@@ -383,6 +388,12 @@ export function createAcademicApiClient(
     async listPublicExternalPublications() {
       return parsePublicExternalPublicationList(
         await callRpc(transport, 'list_public_external_publications')
+      )
+    },
+
+    async listPublicExternalPublicationDetails() {
+      return parsePublicExternalPublicationDetailsList(
+        await callRpc(transport, 'list_public_external_publication_details')
       )
     },
 

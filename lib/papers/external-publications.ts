@@ -1,4 +1,5 @@
 import { isValidHttpUrl } from '@/lib/validation/url'
+import { readPaperWebsiteCitation } from '@/lib/website/paper-content'
 
 // Values mirror the external_publications_language_check constraint, which
 // reuses the Paper language vocabulary.
@@ -11,6 +12,17 @@ export const externalPublicationLanguages = [
   'French',
   'Italian',
 ] as const
+
+// Public details beyond the bibliographic record, with the same rules as the
+// Owner's Papers. Only the Owner edits them; Website Editors never send them.
+export type ExternalPublicationDetails = {
+  citation: string | null
+  abstract: string | null
+  publication_index: string | null
+  preprint_url: string | null
+  github_url: string | null
+  dataset_url: string | null
+}
 
 export type ExternalPublicationRow = {
   id: string
@@ -27,7 +39,7 @@ export type ExternalPublicationRow = {
   created_by?: string | null
   editor_edited_at?: string | null
   updated_at?: string | null
-}
+} & Partial<ExternalPublicationDetails>
 
 // Mirrors the cap in create_my_external_publication: a Website Editor may
 // have at most this many publications awaiting review.
@@ -141,6 +153,12 @@ export type ExternalPublicationFields = {
   p_slug: string | null
   p_project_ids: string[]
   p_collection_ids: string[]
+  p_citation: string | null
+  p_abstract: string | null
+  p_publication_index: string | null
+  p_preprint_url: string | null
+  p_github_url: string | null
+  p_dataset_url: string | null
 }
 
 export function readExternalPublicationFields(
@@ -290,6 +308,54 @@ export function readExternalPublicationFields(
     }
   }
 
+  const preprintUrl =
+    getOptionalText(
+      formData,
+      'preprint_url'
+    )
+
+  const githubUrl =
+    getOptionalText(
+      formData,
+      'github_url'
+    )
+
+  const datasetUrl =
+    getOptionalText(
+      formData,
+      'dataset_url'
+    )
+
+  for (const url of [
+    preprintUrl,
+    githubUrl,
+    datasetUrl,
+  ]) {
+    if (
+      url &&
+      (!isValidHttpUrl(url) ||
+        url.length > 2048)
+    ) {
+      return {
+        error:
+          'Preprint, code and dataset links must be absolute HTTP(S) URLs.',
+      }
+    }
+  }
+
+  const citation =
+    readPaperWebsiteCitation(
+      formData
+    )
+
+  if (!citation.content) {
+    return {
+      error:
+        citation.error ??
+        'The citation is invalid.',
+    }
+  }
+
   const language =
     getOptionalText(
       formData,
@@ -381,6 +447,20 @@ export function readExternalPublicationFields(
           formData,
           'collection_id'
         ),
+      p_citation:
+        citation.content.citation,
+      p_abstract:
+        getOptionalText(
+          formData,
+          'abstract'
+        ),
+      p_publication_index:
+        citation.content
+          .publication_index,
+      p_preprint_url:
+        preprintUrl,
+      p_github_url: githubUrl,
+      p_dataset_url: datasetUrl,
     },
   }
 }

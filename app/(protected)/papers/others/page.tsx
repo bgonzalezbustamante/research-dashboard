@@ -103,7 +103,7 @@ export default async function OtherPapersPage({
     supabase
       .from('external_publications')
       .select(
-        'id, title, authors, venue, publication_year, published_on, doi_url, publication_url, language, visibility, slug, created_by, editor_edited_at, updated_at'
+        'id, title, authors, venue, publication_year, published_on, doi_url, publication_url, language, visibility, slug, created_by, editor_edited_at, updated_at, citation, abstract, publication_index, preprint_url, github_url, dataset_url'
       )
       .eq('owner_id', access.ownerId)
       .order('publication_year', {

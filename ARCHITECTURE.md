@@ -94,6 +94,7 @@ The current publicly callable function surface is (with explicit Paper-title dis
 - `list_public_planning_allocations()`
 - `list_public_project_publications()`
 - `list_public_external_publications()`
+- `list_public_external_publication_details()`
 - `list_public_collection_publications()`
 - `get_public_signed_document(text)`
 - `get_public_signed_document_by_sha256(text)`
@@ -144,7 +145,7 @@ Work-analytics validation follows the strict rules first exercised in `weekly-pe
 
 Software validation enforces the controlled category, development-stage, status, and repository-visibility vocabularies, valid HTTP(S) URLs, valid lifecycle years with `end_year >= start_year` when both exist, and the privacy invariant that a Private repository cannot return a public `repository_url`. Availability validation is also strict: the requested year is bounded, ranges must use real ISO dates clipped to that year, `start_date <= end_date`, types must match the controlled public vocabulary, duplicate identical ranges are rejected, and generic unavailable ranges may not disclose an underlying sickness label.
 
-External and project publication validation checks slug format and uniqueness, unique Project and collection slugs per row, a publication date that falls in the publication year, HTTP(S) URLs, the controlled language and authorship vocabularies, and, in the live check, that each public Project's `own` rows equal its `publication_slugs`, that every `external` row matches the external feed, that external slugs and titles never collide with `list_public_papers()`, and that no row references a non-public Project. Collection publication validation adds a slug check on `collection_slug` and uniqueness of each publication within a collection; the live check also requires every `own` row to be a public Paper and every collection of a Public external publication to list it.
+External and project publication validation checks slug format and uniqueness, unique Project and collection slugs per row, a publication date that falls in the publication year, HTTP(S) URLs, the controlled language and authorship vocabularies, and, in the live check, that each public Project's `own` rows equal its `publication_slugs`, that every `external` row matches the external feed, that external slugs and titles never collide with `list_public_papers()`, and that no row references a non-public Project. Collection publication validation adds a slug check on `collection_slug` and uniqueness of each publication within a collection; the live check also requires every `own` row to be a public Paper and every collection of a Public external publication to list it. External publication details are checked for unique slugs, non-blank text, HTTP(S) URLs and the publication-index vocabulary; the static check requires the Paper and external publication index constraints to hold the same values, and the live check requires the details and the external feed to return the same slugs.
 
 These layers complement one another. The reference client does not replace `lib/academic-api-contract.json`, the producer-side migration checks, or the Supabase RPC transport.
 
@@ -172,6 +173,8 @@ Only the latest stored Google Scholar citation snapshot is exposed, as a count a
 External publications are publications by other authors that the Owner curates for the Academic Website and related sites. They live in their own tables (`external_publications` and its collection and Project link tables), so they never appear in `list_public_papers()`, `get_public_paper()`, Planning, analytics or Hours.
 
 `list_public_external_publications()` returns only Public rows. Each Public row must carry a unique, stable slug, enforced by a check constraint and a unique index. A row exposes its bibliographic fields, DOI and publication URLs (absolute HTTP(S) with a host and no whitespace, the same database rule that applies to Paper links, conference presentation URLs and Software URLs since rc.5), language, the slugs of related public Projects and the slugs of its collections. Collections let each consuming site filter its own selection; their slugs become public once a collection holds a Public publication, while collection names and descriptions stay private. Internal IDs, `created_by`, editor flags and audit details are never exposed, and Website Editor suggestions remain invisible until the Owner publishes them.
+
+Since rc.7, `list_public_external_publication_details()` returns the optional public details of the same rows, keyed by `slug`: citation, abstract, publication index, and preprint, code and dataset links, under the rules the Owner's own Papers follow. Only the Owner writes them, and a Website Editor's edit leaves them as they are. They have their own operation because the reference client rejects a response with a field it does not know, so adding fields to an existing feed would break every site on an earlier client.
 
 ### Collection publications
 

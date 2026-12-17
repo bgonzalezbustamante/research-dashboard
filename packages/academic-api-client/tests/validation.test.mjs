@@ -14,6 +14,7 @@ import {
   parsePublicPaperMilestoneList,
   parsePublicPlanningAllocationList,
   parsePublicProjectList,
+  parsePublicExternalPublicationDetailsList,
   parsePublicExternalPublicationList,
   parsePublicProjectPublicationList,
   parsePublicSoftwareList,
@@ -735,6 +736,60 @@ test('rejects malformed external publication library rows', () => {
   for (const [rows, pattern] of invalid) {
     assert.throws(
       () => parsePublicExternalPublicationList(rows),
+      (error) =>
+        error instanceof AcademicApiValidationError &&
+        pattern.test(error.message)
+    )
+  }
+})
+
+const externalPublicationDetails = {
+  slug: 'partner-study',
+  citation: 'Partner, A. (2025). **Partner study**. *Journal*, 1-34.',
+  abstract: 'What the study finds.',
+  publication_index: 'Scopus',
+  preprint_url: 'https://example.org/preprint',
+  github_url: 'https://example.org/code',
+  dataset_url: 'https://example.org/data',
+}
+
+test('validates external publication details, filled in or empty', () => {
+  const rows = [
+    externalPublicationDetails,
+    {
+      slug: 'plain-study',
+      citation: null,
+      abstract: null,
+      publication_index: null,
+      preprint_url: null,
+      github_url: null,
+      dataset_url: null,
+    },
+  ]
+
+  assert.deepEqual(
+    parsePublicExternalPublicationDetailsList(rows),
+    rows
+  )
+  assert.deepEqual(parsePublicExternalPublicationDetailsList([]), [])
+})
+
+test('rejects malformed external publication details', () => {
+  const invalid = [
+    [[{ ...externalPublicationDetails, slug: 'Not A Slug' }], /slug/],
+    [[{ ...externalPublicationDetails, citation: '' }], /citation/],
+    [[{ ...externalPublicationDetails, abstract: '   ' }], /abstract/],
+    [[{ ...externalPublicationDetails, publication_index: 'Other' }], /publication_index/],
+    [[{ ...externalPublicationDetails, preprint_url: 'javascript:alert(1)' }], /preprint_url/],
+    [[{ ...externalPublicationDetails, github_url: 'example.org' }], /github_url/],
+    [[{ ...externalPublicationDetails, dataset_url: 7 }], /dataset_url/],
+    [[externalPublicationDetails, externalPublicationDetails], /unique slugs/],
+    [[{ ...externalPublicationDetails, visibility: 'public' }], /unexpected object shape/],
+  ]
+
+  for (const [rows, pattern] of invalid) {
+    assert.throws(
+      () => parsePublicExternalPublicationDetailsList(rows),
       (error) =>
         error instanceof AcademicApiValidationError &&
         pattern.test(error.message)
