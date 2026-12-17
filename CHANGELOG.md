@@ -33,6 +33,8 @@
 - Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
 - `cross-spawn` 7.1.2 (from 7.0.6, lockfile only) for the critical advisory GHSA-ghv9-86vm-4v8m (command injection on Windows when spawning batch files), published 1 Dec. It is a development-only dependency of ESLint; `npm audit` now reports no vulnerabilities, development tooling included.
 - `minimatch` 11.0.12 (from 11.0.9, lockfile only) for the low advisory GHSA-3924-r96c-gp9w (Dependabot alert #2), published 4 Dec. It is a development-only dependency of typescript-eslint; `npm audit` reports no vulnerabilities, development tooling included.
+- Next.js and `eslint-config-next` 16.5.2 (from 16.4.6) for the eight Next.js advisories published 15 Dec (five high, three moderate), which affect 16.0.0 to 16.5.1. Most need a setup the Dashboard does not use; the font advisory (GHSA-ccxq-p9j9-rxm5) concerns `next/font/google`, which the Dashboard uses at build time. No application code changed.
+- `semver` 7.8.6 and 6.3.2 (from 7.8.5 and 6.3.1, lockfile only) for the moderate advisory GHSA-rfgr-cjwv-66j6, published 15 Dec. One copy reaches production through `sharp`. `npm audit` reports no vulnerabilities, development tooling included.
 
 ## v1.0.0-rc.6 "Steady Orchard"
 
