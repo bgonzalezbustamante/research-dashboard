@@ -147,8 +147,6 @@ const handler = {
           Boolean(
             result.profile_preserved
           ),
-        note_count:
-          Number(result.note_count ?? 0),
         author_count:
           Number(result.author_count ?? 0),
       })
