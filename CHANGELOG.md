@@ -38,6 +38,8 @@
 - Added 15 tests for the Planning and Hours calculations (`npm run test:planning`, also in the Verify workflow): half-month splits, year ends, leap days, trips, Teaching, milestones, overlaps, and week and month limits.
 - Buttons use their intended text size and weight. A rule in `app/globals.css`, outside Tailwind's layers, had made all button text 16px. Form fields keep 16px, because iPhones zoom in on smaller fields.
 - On phones, the Research pipeline keeps a divider between its two halves, and header buttons no longer touch or overlap what follows on the Dashboard, Papers, Authors, Paper and Activity relationships pages.
+- Migration `20261222113747_tidy_indexes_and_editor_policy.sql` drops a duplicate index on conference presentations and evaluates the signed-in user once per query in the Website Editor assignments policy. Who can see which rows does not change.
+- Migration `20261222113847_remove_paper_notes.sql` removes the empty Paper Notes table, whose screen was removed in rc.6, and its use in the three account-deletion functions. It stops if the table holds any row. The `delete-dashboard-account` Edge Function no longer returns a note count. The new `supabase/tests/rc7_cleanup_policies.sql` covers account deletion and the policy with synthetic accounts.
 
 `External publication details`
 
