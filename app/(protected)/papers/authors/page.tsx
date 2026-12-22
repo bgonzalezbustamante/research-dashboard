@@ -5,6 +5,7 @@ import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
+import { selectAllRows } from '@/lib/supabase/select-all-rows'
 import { createClient } from '@/lib/supabase/server'
 
 import {
@@ -120,36 +121,51 @@ export default async function AuthorDirectoryPage({
     authorsResult,
     paperAuthorsResult,
   ] = await Promise.all([
-    supabase
-      .from('authors')
-      .select(`
-        id,
-        full_name,
-        email,
-        affiliation,
-        orcid,
-        profile_id,
-        created_by,
-        created_at,
-        updated_at
-      `)
-      .eq('owner_id', access.ownerId),
+    selectAllRows(
+      (from, to) =>
+        supabase
+          .from('authors')
+          .select(`
+            id,
+            full_name,
+            email,
+            affiliation,
+            orcid,
+            profile_id,
+            created_by,
+            created_at,
+            updated_at
+          `)
+          .eq('owner_id', access.ownerId)
+          .order('id', {
+            ascending: true,
+          })
+          .range(from, to)
+    ),
 
-    supabase
-      .from('paper_authors')
-      .select(`
-        author_id,
-        paper_id,
-        author_order,
-        papers (
-          id,
-          short_title,
-          archived_at
-        )
-      `)
-      .order('author_order', {
-        ascending: true,
-      }),
+    // author_order and paper_id are unique together, so pages are stable.
+    selectAllRows(
+      (from, to) =>
+        supabase
+          .from('paper_authors')
+          .select(`
+            author_id,
+            paper_id,
+            author_order,
+            papers (
+              id,
+              short_title,
+              archived_at
+            )
+          `)
+          .order('author_order', {
+            ascending: true,
+          })
+          .order('paper_id', {
+            ascending: true,
+          })
+          .range(from, to)
+    ),
   ])
 
   if (authorsResult.error) {
