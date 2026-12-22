@@ -67,5 +67,8 @@ jobs:
       - name: Check document registration links
         run: npm run test:documents
 
+      - name: Check Planning and Hours calculations
+        run: npm run test:planning
+
       - name: Build
         run: npm run build

@@ -35,6 +35,7 @@
 - Added error and not-found pages in the Dashboard's style. When a page cannot be loaded, the menu stays, the page can be retried, and only a reference code is shown, never the technical message. A Paper that does not exist and an unknown address have their own pages.
 - The Dashboard loads only the current week of logs and sessions for Weekly signals; the rest of the month was needed by the removed planning card. The Author Directory and the Papers list page through authors, which would have been cut off without notice at 1,000 rows.
 - Redirects made while a session is being renewed keep the renewed session cookies.
+- Added 15 tests for the Planning and Hours calculations (`npm run test:planning`, also in the Verify workflow): half-month splits, year ends, leap days, trips, Teaching, milestones, overlaps, and week and month limits.
 
 `External publication details`
 
