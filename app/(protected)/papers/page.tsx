@@ -835,27 +835,38 @@ export default async function PapersPage({
             .range(from, to)
       ),
 
-      supabase
-        .from(
-          'paper_authors'
-        )
-        .select(`
-          paper_id,
-          author_order,
-          authors (
-            full_name
-          )
-        `)
-        .in(
-          'paper_id',
-          paperIds
-        )
-        .order(
-          'author_order',
-          {
-            ascending: true,
-          }
-        ),
+      // author_order and paper_id are unique together, so pages are stable.
+      selectAllRows(
+        (from, to) =>
+          supabase
+            .from(
+              'paper_authors'
+            )
+            .select(`
+              paper_id,
+              author_order,
+              authors (
+                full_name
+              )
+            `)
+            .in(
+              'paper_id',
+              paperIds
+            )
+            .order(
+              'author_order',
+              {
+                ascending: true,
+              }
+            )
+            .order(
+              'paper_id',
+              {
+                ascending: true,
+              }
+            )
+            .range(from, to)
+      ),
 
       selectAllRows(
         (from, to) =>
@@ -1344,7 +1355,7 @@ export default async function PapersPage({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-0 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title="Papers"
           description="Track manuscripts, submissions, revisions, publications, citations, and research activity."

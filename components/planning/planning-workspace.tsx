@@ -381,30 +381,21 @@ function flowPresentation(
 
 // The Owner's control: the status line itself is the submit button, so the
 // card shows one checkbox instead of a status line plus a separate button.
+// Only source-backed and legacy cards use it, and those are always either
+// added or not. Milestone cards, which can be partly added, are ticked per
+// milestone and keep flowPresentation() as their summary.
 function FlowSavvyToggle({
   allocation,
 }: {
   allocation: PlanningAllocation
 }) {
   const added =
-    allocation.flowsavvy_count ===
-    allocation.flowsavvy_total
-
-  const partial =
-    !added &&
-    allocation.flowsavvy_count >
-      0
+    allocation.flowsavvy_added
 
   return (
     <button
       type="submit"
-      aria-pressed={
-        added
-          ? true
-          : partial
-            ? 'mixed'
-            : false
-      }
+      aria-pressed={added}
       title={
         added
           ? 'Click to mark as not added to FlowSavvy/Calendar.'
@@ -413,9 +404,7 @@ function FlowSavvyToggle({
       className={`inline-flex items-center rounded text-left transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxford-blue disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline ${
         added
           ? 'font-medium text-green-800'
-          : partial
-            ? 'font-medium text-amber-800'
-            : 'text-oxford-ash hover:text-oxford-blue'
+          : 'text-oxford-ash hover:text-oxford-blue'
       }`}
     >
       <span
@@ -424,13 +413,9 @@ function FlowSavvyToggle({
       >
         {added
           ? '☑'
-          : partial
-            ? '◐'
-            : '☐'}
+          : '☐'}
       </span>
-      {partial
-        ? `Partly in FlowSavvy/Calendar (${allocation.flowsavvy_count}/${allocation.flowsavvy_total})`
-        : 'In FlowSavvy/Calendar'}
+      In FlowSavvy/Calendar
     </button>
   )
 }

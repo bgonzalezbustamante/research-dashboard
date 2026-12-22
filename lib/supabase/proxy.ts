@@ -37,6 +37,40 @@ function isPublicPath(
   )
 }
 
+// A redirect is a new response, so it must carry the session cookies and
+// no-store headers that a refresh set on the original one. Otherwise the
+// browser keeps a refresh token that has already been used.
+function redirectWithSession(
+  url: URL,
+  sessionResponse: NextResponse
+) {
+  const response =
+    NextResponse.redirect(url)
+
+  sessionResponse.headers.forEach(
+    (value, key) => {
+      if (
+        !key.startsWith(
+          'x-middleware-'
+        ) &&
+        key !== 'set-cookie'
+      ) {
+        response.headers.set(
+          key,
+          value
+        )
+      }
+    }
+  )
+
+  for (const cookie of
+    sessionResponse.cookies.getAll()) {
+    response.cookies.set(cookie)
+  }
+
+  return response
+}
+
 export async function updateSession(
   request: NextRequest
 ) {
@@ -124,11 +158,12 @@ export async function updateSession(
         .NEXT_PUBLIC_SITE_URL ??
       request.nextUrl.origin
 
-    return NextResponse.redirect(
+    return redirectWithSession(
       new URL(
         '/login',
         siteUrl
-      )
+      ),
+      supabaseResponse
     )
   }
 
@@ -162,11 +197,12 @@ export async function updateSession(
           .NEXT_PUBLIC_SITE_URL ??
         request.nextUrl.origin
 
-      return NextResponse.redirect(
+      return redirectWithSession(
         new URL(
           '/website',
           siteUrl
-        )
+        ),
+        supabaseResponse
       )
     }
   }

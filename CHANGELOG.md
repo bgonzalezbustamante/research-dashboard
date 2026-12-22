@@ -25,9 +25,19 @@
 
 `Planning FlowSavvy toggles`
 
-- On Planning commitment cards, the FlowSavvy/Calendar status line is now the control: the Owner clicks "☐ In FlowSavvy/Calendar" to tick it, or the ticked line to untick it. The separate green and amber "Mark added" / "Mark not added" buttons are gone. A partly added card shows "◐ Partly in FlowSavvy/Calendar (1/2)" and marks all as added when clicked, as before.
+- On Planning commitment cards, the FlowSavvy/Calendar status line is now the control: the Owner clicks "☐ In FlowSavvy/Calendar" to tick it, or the ticked line to untick it. The separate green and amber "Mark added" / "Mark not added" buttons are gone. A milestone-backed card can be partly added: it keeps its status line as a summary and is ticked per milestone.
 - Each milestone row on a milestone-backed card has a small ☐/☑ toggle in place of its button.
-- The toggles carry `aria-pressed` (`mixed` for a partly added card) and a hover title. Viewers see the same status as plain text: `PlanningWorkspace` now takes `canEdit` from `requireDashboardAccess()`. The server actions are unchanged.
+- The toggles carry `aria-pressed` and a hover title. Viewers see the same status as plain text: `PlanningWorkspace` now takes `canEdit` from `requireDashboardAccess()`. The server actions are unchanged.
+
+`Audit fixes`
+
+- The date an author was added and the date an Hours label was merged use the Europe/Amsterdam calendar. The server's UTC date could show the previous day.
+- Added error and not-found pages in the Dashboard's style. When a page cannot be loaded, the menu stays, the page can be retried, and only a reference code is shown, never the technical message. A Paper that does not exist and an unknown address have their own pages.
+- The Dashboard loads only the current week of logs and sessions for Weekly signals; the rest of the month was needed by the removed planning card. The Author Directory and the Papers list page through authors, which would have been cut off without notice at 1,000 rows.
+- Redirects made while a session is being renewed keep the renewed session cookies.
+- Added 15 tests for the Planning and Hours calculations (`npm run test:planning`, also in the Verify workflow): half-month splits, year ends, leap days, trips, Teaching, milestones, overlaps, and week and month limits.
+- Buttons use their intended text size and weight. A rule in `app/globals.css`, outside Tailwind's layers, had made all button text 16px. Form fields keep 16px, because iPhones zoom in on smaller fields.
+- On phones, the Research pipeline keeps a divider between its two halves, and header buttons no longer touch or overlap what follows on the Dashboard, Papers, Authors, Paper and Activity relationships pages.
 
 `External publication details`
 

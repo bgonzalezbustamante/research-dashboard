@@ -18,8 +18,6 @@ import { createClient } from '@/lib/supabase/server'
 import {
   type TimeAnalyticsDailyLog,
   formatDuration,
-  getMonthEnd,
-  getMonthStart,
   getWeekEnd,
   getWeekStart,
   parseDate,
@@ -416,28 +414,6 @@ export default async function DashboardPage({
       today
     )
 
-  const monthStart =
-    getMonthStart(
-      today
-    )
-
-  const monthEnd =
-    getMonthEnd(
-      today
-    )
-
-  const dataStart =
-    [
-      weekStart,
-      monthStart,
-    ].sort()[0]
-
-  const dataEnd =
-    [
-      weekEnd,
-      monthEnd,
-    ].sort()[1]
-
   const supabase =
     await createClient()
 
@@ -475,11 +451,11 @@ export default async function DashboardPage({
       `)
       .gte(
         'log_date',
-        dataStart
+        weekStart
       )
       .lte(
         'log_date',
-        dataEnd
+        weekEnd
       )
       .order(
         'log_date',
@@ -598,11 +574,11 @@ export default async function DashboardPage({
           `)
           .gte(
             'daily_logs.log_date',
-            dataStart
+            weekStart
           )
           .lte(
             'daily_logs.log_date',
-            dataEnd
+            weekEnd
           )
           .order('id')
           .range(
@@ -725,23 +701,15 @@ export default async function DashboardPage({
   const weekNetMinutes =
     weekSummary.netMinutes
 
-  const weekDailyLogs =
-    dailyLogs.filter(
-      (log) =>
-        log.log_date >=
-          weekStart &&
-        log.log_date <=
-          weekEnd
-    )
-
+  // The daily logs above are already limited to the current week.
   const weekLoggedDays =
-    weekDailyLogs.length
+    dailyLogs.length
 
   const weekCoffees =
     weekSummary.coffeeCount
 
   const highCoffeeDays =
-    weekDailyLogs.filter(
+    dailyLogs.filter(
       (log) =>
         log.coffee_count >
         6
@@ -1027,7 +995,7 @@ export default async function DashboardPage({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-0 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title="Dashboard"
           description="A current overview of papers, working hours, planning capacity, and research priorities."
@@ -1501,7 +1469,12 @@ export default async function DashboardPage({
                   key={
                     columnIndex
                   }
-                  className="divide-y divide-oxford-stone"
+                  className={
+                    columnIndex > 0 &&
+                    column.length > 0
+                      ? 'mt-3 divide-y divide-oxford-stone border-t border-oxford-stone pt-3 xl:mt-0 xl:border-t-0 xl:pt-0'
+                      : 'divide-y divide-oxford-stone'
+                  }
                 >
                   {column.map(
                     (

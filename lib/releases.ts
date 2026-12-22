@@ -44,6 +44,12 @@ export const releases: ReleaseNote[] = [
           'Publications by other authors can have a citation, an abstract, a publication index, and preprint, code and dataset links, like your own papers. Partner sites can show them.',
         ],
       },
+      {
+        title: 'When something goes wrong',
+        items: [
+          'If a page cannot be loaded, the menu stays available and you can try again. Missing papers and unknown addresses have their own page too.',
+        ],
+      },
     ],
   },
   {
