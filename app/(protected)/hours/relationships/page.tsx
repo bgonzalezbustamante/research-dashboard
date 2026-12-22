@@ -954,7 +954,7 @@ export default async function HoursRelationshipsPage() {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-0 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title="Activity relationships"
           description="A read-only map of how Activity labels connect to Projects, Papers, and Teaching."

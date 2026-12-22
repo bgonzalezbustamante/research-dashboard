@@ -36,6 +36,8 @@
 - The Dashboard loads only the current week of logs and sessions for Weekly signals; the rest of the month was needed by the removed planning card. The Author Directory and the Papers list page through authors, which would have been cut off without notice at 1,000 rows.
 - Redirects made while a session is being renewed keep the renewed session cookies.
 - Added 15 tests for the Planning and Hours calculations (`npm run test:planning`, also in the Verify workflow): half-month splits, year ends, leap days, trips, Teaching, milestones, overlaps, and week and month limits.
+- Buttons use their intended text size and weight. A rule in `app/globals.css`, outside Tailwind's layers, had made all button text 16px. Form fields keep 16px, because iPhones zoom in on smaller fields.
+- On phones, the Research pipeline keeps a divider between its two halves, and header buttons no longer touch or overlap what follows on the Dashboard, Papers, Authors, Paper and Activity relationships pages.
 
 `External publication details`
 

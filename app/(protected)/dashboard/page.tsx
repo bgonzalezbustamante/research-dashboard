@@ -995,7 +995,7 @@ export default async function DashboardPage({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-0 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title="Dashboard"
           description="A current overview of papers, working hours, planning capacity, and research priorities."
@@ -1469,7 +1469,12 @@ export default async function DashboardPage({
                   key={
                     columnIndex
                   }
-                  className="divide-y divide-oxford-stone"
+                  className={
+                    columnIndex > 0 &&
+                    column.length > 0
+                      ? 'mt-3 divide-y divide-oxford-stone border-t border-oxford-stone pt-3 xl:mt-0 xl:border-t-0 xl:pt-0'
+                      : 'divide-y divide-oxford-stone'
+                  }
                 >
                   {column.map(
                     (

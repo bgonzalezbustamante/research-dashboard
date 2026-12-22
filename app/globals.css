@@ -61,7 +61,11 @@ body {
   font-family: var(--font-roboto), Arial, sans-serif;
 }
 
-button,
+/*
+ * Form fields keep the page's 16px text, because iPhones zoom in on smaller
+ * fields. Buttons are left out: this rule is outside Tailwind's layers, so it
+ * would override their text size and weight classes.
+ */
 input,
 textarea,
 select {

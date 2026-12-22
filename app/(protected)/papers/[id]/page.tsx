@@ -684,7 +684,7 @@ export default async function PaperPage({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-0 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title={
             paper.short_title

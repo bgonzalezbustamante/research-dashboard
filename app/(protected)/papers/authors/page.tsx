@@ -352,7 +352,7 @@ export default async function AuthorDirectoryPage({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-0 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           title="Authors"
           description="Manage the canonical bibliographic author directory used across paper workspaces. Author records are separate from dashboard accounts."
