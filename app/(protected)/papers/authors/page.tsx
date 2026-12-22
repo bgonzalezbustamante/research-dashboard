@@ -83,6 +83,8 @@ function formatDate(
       day: '2-digit',
       month: 'short',
       year: 'numeric',
+      timeZone:
+        'Europe/Amsterdam',
     }
   ).format(new Date(value))
 }

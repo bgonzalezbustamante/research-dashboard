@@ -84,6 +84,8 @@ function formatMergedDate(
       day: 'numeric',
       month: 'short',
       year: 'numeric',
+      timeZone:
+        'Europe/Amsterdam',
     }
   ).format(new Date(value))
 }
