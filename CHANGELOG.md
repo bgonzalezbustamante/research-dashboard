@@ -32,6 +32,7 @@
 `Audit fixes`
 
 - The date an author was added and the date an Hours label was merged use the Europe/Amsterdam calendar. The server's UTC date could show the previous day.
+- Added error and not-found pages in the Dashboard's style. When a page cannot be loaded, the menu stays, the page can be retried, and only a reference code is shown, never the technical message. A Paper that does not exist and an unknown address have their own pages.
 
 `External publication details`
 
