@@ -12,6 +12,7 @@ import StatusBadge from '@/components/ui/status-badge'
 import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
+import { compareForAttention } from '@/lib/papers/attention-order'
 import { selectAllRows } from '@/lib/supabase/select-all-rows'
 import { createClient } from '@/lib/supabase/server'
 
@@ -84,20 +85,6 @@ type DashboardPageProps = {
     calendar?: string
     calendar_error?: string
   }>
-}
-
-const PAPER_ATTENTION_STATUS_PRIORITY: Record<
-  PaperStatus,
-  number
-> = {
-  'revise-round': 0,
-  reframing: 1,
-  writing: 2,
-  'vor-typesetting': 3,
-  'under-review': 4,
-  published: 5,
-  standby: 5,
-  deprecated: 5,
 }
 
 function getAmsterdamDate() {
@@ -846,70 +833,26 @@ export default async function DashboardPage({
 
   const papersForAttention =
     [...activePapers]
-      .sort((a, b) => {
-        const aMilestone =
-          nextMilestoneByPaper.get(
-            a.id
-          )
-
-        const bMilestone =
-          nextMilestoneByPaper.get(
-            b.id
-          )
-
-        if (
-          aMilestone?.target_date &&
-          bMilestone?.target_date
-        ) {
-          const milestoneComparison =
-            aMilestone.target_date.localeCompare(
-              bMilestone.target_date
-            )
-
-          if (
-            milestoneComparison !==
-            0
-          ) {
-            return milestoneComparison
+      .sort((a, b) =>
+        compareForAttention(
+          {
+            ...a,
+            next_target_date:
+              nextMilestoneByPaper.get(
+                a.id
+              )?.target_date ??
+              null,
+          },
+          {
+            ...b,
+            next_target_date:
+              nextMilestoneByPaper.get(
+                b.id
+              )?.target_date ??
+              null,
           }
-        }
-
-        if (
-          aMilestone?.target_date
-        ) {
-          return -1
-        }
-
-        if (
-          bMilestone?.target_date
-        ) {
-          return 1
-        }
-
-        const aPriority =
-          PAPER_ATTENTION_STATUS_PRIORITY[
-            a.status
-          ]
-
-        const bPriority =
-          PAPER_ATTENTION_STATUS_PRIORITY[
-            b.status
-          ]
-
-        if (
-          aPriority !==
-          bPriority
-        ) {
-          return (
-            aPriority -
-            bPriority
-          )
-        }
-
-        return b.updated_at.localeCompare(
-          a.updated_at
         )
-      })
+      )
       .slice(
         0,
         10
