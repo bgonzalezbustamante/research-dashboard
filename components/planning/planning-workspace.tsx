@@ -1109,64 +1109,100 @@ export default function PlanningWorkspace({
                             }
                           />
 
-                          <select
-                            name="event_type"
-                            defaultValue={
-                              allocation.blocked_type ??
-                              'winter_holiday'
-                            }
-                            className={inputClass}
-                          >
-                            {blockedEventOptions.map(
-                              (option) => (
-                                <option
-                                  key={
-                                    option.value
-                                  }
-                                  value={
-                                    option.value
-                                  }
-                                >
-                                  {
-                                    option.label
-                                  }
-                                </option>
-                              )
-                            )}
-                          </select>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <input
-                              name="start_date"
-                              type="date"
-                              {...dateInputLimits}
-                              required
+                          <div>
+                            <label
+                              htmlFor={`event-type-${allocation.source_id}`}
+                              className={labelClass}
+                            >
+                              Category
+                            </label>
+                            <select
+                              id={`event-type-${allocation.source_id}`}
+                              name="event_type"
                               defaultValue={
-                                allocation.range_start
+                                allocation.blocked_type ??
+                                'winter_holiday'
                               }
                               className={inputClass}
-                            />
-                            <input
-                              name="end_date"
-                              type="date"
-                              {...dateInputLimits}
-                              required
+                            >
+                              {blockedEventOptions.map(
+                                (option) => (
+                                  <option
+                                    key={
+                                      option.value
+                                    }
+                                    value={
+                                      option.value
+                                    }
+                                  >
+                                    {
+                                      option.label
+                                    }
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div>
+                              <label
+                                htmlFor={`event-start-${allocation.source_id}`}
+                                className={labelClass}
+                              >
+                                Start date
+                              </label>
+                              <input
+                                id={`event-start-${allocation.source_id}`}
+                                name="start_date"
+                                type="date"
+                                {...dateInputLimits}
+                                required
+                                defaultValue={
+                                  allocation.range_start
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`event-end-${allocation.source_id}`}
+                                className={labelClass}
+                              >
+                                End date
+                              </label>
+                              <input
+                                id={`event-end-${allocation.source_id}`}
+                                name="end_date"
+                                type="date"
+                                {...dateInputLimits}
+                                required
+                                defaultValue={
+                                  allocation.range_end
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor={`event-notes-${allocation.source_id}`}
+                              className={labelClass}
+                            >
+                              Notes
+                            </label>
+                            <textarea
+                              id={`event-notes-${allocation.source_id}`}
+                              name="notes"
+                              rows={3}
                               defaultValue={
-                                allocation.range_end
+                                allocation.notes ??
+                                ''
                               }
                               className={inputClass}
                             />
                           </div>
-
-                          <textarea
-                            name="notes"
-                            rows={3}
-                            defaultValue={
-                              allocation.notes ??
-                              ''
-                            }
-                            className={inputClass}
-                          />
 
                           <Button type="submit">
                             Save dated event

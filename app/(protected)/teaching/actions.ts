@@ -31,7 +31,7 @@ const slugPattern =
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 const assetFilenamePattern =
-  /^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|webp|jpg|jpeg)$/i
+  /^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|webp|jpg|jpeg)$/
 
 function getRequiredText(
   formData: FormData,
@@ -516,7 +516,7 @@ function validateTeachingFields(
     return {
       ok: false,
       error:
-        'Course image filename must be a single PNG, WebP, JPG, or JPEG filename without folders.',
+        'Course image filename must be a single filename without folders, ending in lowercase .png, .webp, .jpg or .jpeg.',
     }
   }
 

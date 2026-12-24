@@ -487,7 +487,7 @@ export default function PlanningAnalyticsSection({
       <div className="space-y-6">
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-60 flex-1">
               <h3 className="font-serif text-xl font-semibold text-oxford-blue">
                 Annual timeline
               </h3>

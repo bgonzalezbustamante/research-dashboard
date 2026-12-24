@@ -260,6 +260,6 @@ export async function changeOwnPassword(
   }
 
   redirect(
-    '/login?message=Password updated. Please sign in with your new password.'
+    '/login?message=password-updated'
   )
 }

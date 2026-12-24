@@ -7,6 +7,7 @@ import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
 import { requireWebsiteEditorAccess } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/validation/uuid'
 import type { WebsiteEditorPaper } from '@/lib/website/editor-papers'
 import { citationVersion } from '@/lib/website/paper-content'
 
@@ -22,9 +23,6 @@ type WebsiteEditorPaperPageProps = {
   }>
 }
 
-const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 export default async function WebsiteEditorPaperPage({
   params,
   searchParams,
@@ -39,7 +37,7 @@ export default async function WebsiteEditorPaperPage({
 
   await requireWebsiteEditorAccess()
 
-  if (!uuidPattern.test(paperId)) {
+  if (!isUuid(paperId)) {
     notFound()
   }
 

@@ -1261,7 +1261,17 @@ export default async function TeachingPage({
         )}
 
 
-      <form method="get" className="mt-8 rounded-lg border border-oxford-stone bg-white p-4">
+      <form
+        key={[
+          searchQuery,
+          institutionFilter,
+          roleFilter,
+          levelFilter,
+          currentFilter,
+        ].join('|')}
+        method="get"
+        className="mt-8 rounded-lg border border-oxford-stone bg-white p-4"
+      >
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
           <div>
             <label htmlFor="teaching-search" className={labelClass}>Search</label>

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import InstitutionStrip from '@/components/institution-strip'
 import SiteFooter from '@/components/site-footer'
 import Button from '@/components/ui/button'
+import { getLinkError } from '@/lib/auth/link-error'
 import { createClient } from '@/lib/supabase/client'
 
 type RecoveryState =
@@ -36,18 +37,16 @@ export default function PasswordRecoveryPage() {
         window.location.hash.replace(/^#/, '')
       )
 
-      const errorDescription =
-        hash.get('error_description') ??
-        url.searchParams.get('error_description')
+      const linkError =
+        getLinkError(
+          hash,
+          url.searchParams
+        )
 
-      if (errorDescription) {
+      if (linkError) {
         if (!cancelled) {
           setState('failed')
-          setMessage(
-            decodeURIComponent(
-              errorDescription.replace(/\+/g, ' ')
-            )
-          )
+          setMessage(linkError)
         }
         return
       }
@@ -253,7 +252,7 @@ export default function PasswordRecoveryPage() {
     }
 
     router.replace(
-      '/login?message=Password updated. Please sign in with your new password.'
+      '/login?message=password-updated'
     )
     router.refresh()
   }

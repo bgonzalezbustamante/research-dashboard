@@ -90,7 +90,7 @@ export default function AccountCard({
             Dashboard Viewer
           </h4>
           <p className="mt-1 text-sm leading-6 text-oxford-ash">
-            Read-only access to Dashboard, Hours, Planning and all Papers.
+            Read-only access to Dashboard, Hours, Planning, all Papers, Projects, Conferences and Teaching.
           </p>
 
           <form

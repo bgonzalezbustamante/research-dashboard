@@ -131,6 +131,11 @@ export default async function LocationLabelsSection({
       )
 
   if (error) {
+    console.error(
+      'Could not load location labels:',
+      error
+    )
+
     return (
       <section
         id="location-labels"
@@ -153,12 +158,11 @@ export default async function LocationLabelsSection({
 
         <Card>
           <p className="text-sm leading-6 text-oxford-ash">
-            Location labels are not
-            available in the database
-            yet. Until the migration is
-            applied, work sessions keep
-            using the existing free-text
-            location field.
+            Location labels could not be
+            loaded. Reload the page to try
+            again. Until then, type the
+            place of a work session by
+            hand.
           </p>
         </Card>
       </section>

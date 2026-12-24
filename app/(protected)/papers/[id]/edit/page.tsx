@@ -6,6 +6,7 @@ import PageHeader from '@/components/page-header'
 import PaperForm from '@/components/papers/paper-form'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/validation/uuid'
 import { updatePaper } from '../../actions'
 
 type EditPaperPageProps = {
@@ -28,6 +29,10 @@ export default async function EditPaperPage({
 
   const { error } =
     await searchParams
+
+  if (!isUuid(id)) {
+    notFound()
+  }
 
   const supabase =
     await createClient()

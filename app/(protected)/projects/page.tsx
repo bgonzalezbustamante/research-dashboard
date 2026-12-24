@@ -1300,6 +1300,7 @@ export default async function ProjectsPage({
 
 
       <form
+        key={searchQuery}
         method="get"
         className="mt-8 flex flex-wrap items-end gap-3 rounded-lg border border-oxford-stone bg-white p-4"
       >
@@ -1408,6 +1409,11 @@ export default async function ProjectsPage({
                   project.id
                 ) ??
                 new Set<string>()
+
+              const projectPublications =
+                externalPublicationsByProject.get(
+                  project.id
+                ) ?? []
 
               const projectHours =
                 hoursByProject.get(
@@ -1695,45 +1701,13 @@ export default async function ProjectsPage({
                             publications
                           </h3>
 
-                          {(externalPublicationsByProject.get(
-                            project.id
-                          ) ?? []).length >
+                          {projectPublications.length >
                           0 ? (
-                            <ul className="mt-2 space-y-2 text-sm">
-                              {(externalPublicationsByProject.get(
-                                project.id
-                              ) ?? []).map(
-                                (
-                                  publication
-                                ) => (
-                                  <li
-                                    key={
-                                      publication.id
-                                    }
-                                  >
-                                    <Link
-                                      href={`/papers/others#external-publication-${publication.id}`}
-                                      className="font-medium text-oxford-blue hover:underline"
-                                    >
-                                      {
-                                        publication.title
-                                      }
-                                    </Link>
-                                    <span className="text-oxford-ash">
-                                      {' '}
-                                      ·{' '}
-                                      {
-                                        publication.publication_year
-                                      }
-                                      {publication.visibility ===
-                                      'public'
-                                        ? ''
-                                        : ' · Private'}
-                                    </span>
-                                  </li>
-                                )
-                              )}
-                            </ul>
+                            <ProjectPublications
+                              publications={
+                                projectPublications
+                              }
+                            />
                           ) : (
                             <p className="mt-2 text-sm text-oxford-ash">
                               No external
@@ -1820,6 +1794,28 @@ export default async function ProjectsPage({
                     </div>
                   ) : (
                     <>
+                      {projectPublications.length >
+                        0 && (
+                        <div className="mt-6">
+                          <h3 className="font-serif text-lg font-semibold text-oxford-blue">
+                            External
+                            publications
+                          </h3>
+
+                          <ProjectPublications
+                            publications={
+                              projectPublications
+                            }
+                          />
+
+                          <p className="mt-2 text-xs text-oxford-ash">
+                            Linked on
+                            the Other
+                            papers tab.
+                          </p>
+                        </div>
+                      )}
+
                       <form
                         action={
                           updateProject
@@ -2527,5 +2523,37 @@ export default async function ProjectsPage({
         />
       </div>
     </div>
+  )
+}
+
+function ProjectPublications({
+  publications,
+}: {
+  publications: ProjectExternalPublication[]
+}) {
+  return (
+    <ul className="mt-2 space-y-2 text-sm">
+      {publications.map(
+        (publication) => (
+          <li key={publication.id}>
+            <Link
+              href={`/papers/others#external-publication-${publication.id}`}
+              className="font-medium text-oxford-blue hover:underline"
+            >
+              {publication.title}
+            </Link>
+            <span className="text-oxford-ash">
+              {' '}
+              ·{' '}
+              {publication.publication_year}
+              {publication.visibility ===
+              'public'
+                ? ''
+                : ' · Private'}
+            </span>
+          </li>
+        )
+      )}
+    </ul>
   )
 }

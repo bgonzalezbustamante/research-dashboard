@@ -1,5 +1,6 @@
 'use server'
 
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -175,15 +176,37 @@ export async function deleteManagedAccount(
     !data ||
     data.ok !== true
   ) {
+    // On a refusal the function's own explanation is in the response, not in
+    // data. Its texts are fixed and carry no details.
+    const refusal =
+      error instanceof
+      FunctionsHttpError
+        ? await error.context
+            .json()
+            .catch(() => null)
+        : data
+
+    const message =
+      typeof refusal?.error ===
+      'string'
+        ? refusal.error
+        : 'The account could not be deleted.'
+
     console.error(
       'Managed account deletion failed:',
-      error ?? data
+      error ?? data,
+      message
     )
+
+    revalidateAccessSurfaces()
 
     redirectWithStatus(
       'error',
-      data?.error ??
-        'The account could not be deleted.'
+      message.startsWith(
+        'The login was deleted'
+      )
+        ? `${message} Delete the account again to finish.`
+        : message
     )
   }
 

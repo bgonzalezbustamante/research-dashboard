@@ -19,6 +19,7 @@ import {
 import type { ExternalPublicationCollectionRow } from '@/lib/papers/external-publications'
 import { selectAllRows } from '@/lib/supabase/select-all-rows'
 import { createClient } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/validation/uuid'
 
 import {
   archivePaper,
@@ -224,6 +225,10 @@ export default async function PaperPage({
 
   const access =
     await requireDashboardAccess()
+
+  if (!isUuid(id)) {
+    notFound()
+  }
 
   const supabase =
     await createClient()
@@ -539,8 +544,8 @@ export default async function PaperPage({
         )
       )
 
-  // Collections are optional on this page: a load error (for example before
-  // the collections migration is applied) shows none instead of failing.
+  // Collections are optional on this page: a load error shows none instead of
+  // failing, and the form then leaves the saved ones alone.
   if (collectionsResult.error) {
     console.error(
       'Could not load collections:',

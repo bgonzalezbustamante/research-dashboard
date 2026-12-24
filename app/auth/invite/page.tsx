@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 
 import InstitutionStrip from '@/components/institution-strip'
 import SiteFooter from '@/components/site-footer'
+import { getLinkError } from '@/lib/auth/link-error'
 import { createClient } from '@/lib/supabase/client'
 
 export default function InviteCallbackPage() {
@@ -24,18 +25,16 @@ export default function InviteCallbackPage() {
         window.location.hash.replace(/^#/, '')
       )
 
-      const errorDescription =
-        hash.get('error_description') ??
-        url.searchParams.get('error_description')
+      const linkError =
+        getLinkError(
+          hash,
+          url.searchParams
+        )
 
-      if (errorDescription) {
+      if (linkError) {
         if (!cancelled) {
           setFailed(true)
-          setMessage(
-            decodeURIComponent(
-              errorDescription.replace(/\+/g, ' ')
-            )
-          )
+          setMessage(linkError)
         }
         return
       }

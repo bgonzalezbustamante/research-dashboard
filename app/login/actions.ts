@@ -16,7 +16,7 @@ export async function login(formData: FormData) {
   })
 
   if (error) {
-    redirect('/login?error=Invalid email or password')
+    redirect('/login?error=credentials')
   }
 
   revalidatePath('/', 'layout')

@@ -3,68 +3,16 @@
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
+import {
+  formatMathSource,
+  inlineTokenPattern,
+} from '@/lib/papers/research-text'
+
 const richTextSelector = [
   '#overview p.whitespace-pre-line',
   '#milestones p.whitespace-pre-line',
   '#conferences p.whitespace-pre-line',
 ].join(', ')
-
-const latexReplacements: Array<[
-  RegExp,
-  string,
-]> = [
-  [/\\alpha\b/g, 'α'],
-  [/\\beta\b/g, 'β'],
-  [/\\gamma\b/g, 'γ'],
-  [/\\delta\b/g, 'δ'],
-  [/\\Delta\b/g, 'Δ'],
-  [/\\epsilon\b/g, 'ε'],
-  [/\\theta\b/g, 'θ'],
-  [/\\lambda\b/g, 'λ'],
-  [/\\mu\b/g, 'μ'],
-  [/\\pi\b/g, 'π'],
-  [/\\rho\b/g, 'ρ'],
-  [/\\sigma\b/g, 'σ'],
-  [/\\Sigma\b/g, 'Σ'],
-  [/\\tau\b/g, 'τ'],
-  [/\\phi\b/g, 'φ'],
-  [/\\omega\b/g, 'ω'],
-  [/\\Omega\b/g, 'Ω'],
-  [/\\times\b/g, '×'],
-  [/\\cdot\b/g, '·'],
-  [/\\pm\b/g, '±'],
-  [/\\leq\b/g, '≤'],
-  [/\\geq\b/g, '≥'],
-  [/\\neq\b/g, '≠'],
-  [/\\approx\b/g, '≈'],
-  [/\\rightarrow\b/g, '→'],
-  [/\\leftarrow\b/g, '←'],
-  [/\\infty\b/g, '∞'],
-  [/\\sum\b/g, '∑'],
-  [/\\prod\b/g, '∏'],
-]
-
-function formatMathSource(
-  value: string
-) {
-  let result = value.trim()
-
-  for (const [pattern, replacement] of
-    latexReplacements) {
-    result = result.replace(
-      pattern,
-      replacement
-    )
-  }
-
-  return result
-    .replace(/\^2\b/g, '²')
-    .replace(/\^3\b/g, '³')
-    .replace(/_0\b/g, '₀')
-    .replace(/_1\b/g, '₁')
-    .replace(/_2\b/g, '₂')
-    .replace(/_3\b/g, '₃')
-}
 
 function appendText(
   parent: HTMLElement,
@@ -98,13 +46,10 @@ function appendInline(
   parent: HTMLElement,
   value: string
 ) {
-  const tokenPattern =
-    /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\$[^$\n]+\$|\\\([^\n]+?\\\)|\\textbf\{[^{}]+\}|\\emph\{[^{}]+\}|\\texttt\{[^{}]+\}|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|\*[^*\n]+\*|_[^_\n]+_)/g
-
   let cursor = 0
 
   for (const match of
-    value.matchAll(tokenPattern)) {
+    value.matchAll(inlineTokenPattern)) {
     const index = match.index ?? 0
 
     if (index > cursor) {

@@ -195,6 +195,12 @@ export default async function OtherPapersPage({
     )
   }
 
+  if (paperCollectionItemsResult.error) {
+    throw new Error(
+      `Could not load papers in collections: ${paperCollectionItemsResult.error.message}`
+    )
+  }
+
   const collections =
     (collectionsResult.data ??
       []) as ExternalPublicationCollectionRow[]
@@ -280,22 +286,12 @@ export default async function OtherPapersPage({
     }
   }
 
-  // The Owner's own Papers in each collection. A load error (for example
-  // before the collections migration is applied) shows none.
-  if (paperCollectionItemsResult.error) {
-    console.error(
-      'Could not load paper collection items:',
-      paperCollectionItemsResult.error
-    )
-  }
-
+  // The Owner's own Papers in each collection.
   const papersByCollection =
     new Map<string, CollectionPaper[]>()
 
-  for (const item of (paperCollectionItemsResult.error
-    ? []
-    : paperCollectionItemsResult.data ??
-      []) as unknown as PaperCollectionItemRow[]) {
+  for (const item of (paperCollectionItemsResult.data ??
+    []) as unknown as PaperCollectionItemRow[]) {
     const metadata =
       Array.isArray(
         item.papers

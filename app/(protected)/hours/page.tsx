@@ -839,6 +839,7 @@ export default async function HoursPage({
           </div>
 
           <form
+            key={selectedDate}
             method="get"
             className="mt-4 flex flex-col gap-3 border-t border-oxford-stone pt-4 sm:flex-row sm:items-end"
           >
