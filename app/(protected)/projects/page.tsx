@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import PageHeader from '@/components/page-header'
 import ListPagination from '@/components/ui/list-pagination'
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
@@ -826,7 +827,7 @@ export default async function ProjectsPage({
             New project
           </h2>
 
-          <form
+          <ActionForm
             action={createProject}
             className="mt-5"
           >
@@ -1294,7 +1295,7 @@ export default async function ProjectsPage({
                 Create project
               </Button>
             </div>
-          </form>
+          </ActionForm>
         </Card>
       )}
 
@@ -1816,7 +1817,7 @@ export default async function ProjectsPage({
                         </div>
                       )}
 
-                      <form
+                      <ActionForm
                         action={
                           updateProject
                         }
@@ -2488,7 +2489,7 @@ export default async function ProjectsPage({
                             </span>
                           )}
                         </div>
-                      </form>
+                      </ActionForm>
 
                       <ConfirmAction
                         action={deleteProject}

@@ -1,3 +1,4 @@
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import {
   externalPublicationLanguages,
@@ -5,6 +6,7 @@ import {
   type ExternalPublicationRow,
 } from '@/lib/papers/external-publications'
 import { dateInputLimits } from '@/lib/validation/date'
+import type { FormResult } from '@/lib/validation/form-result'
 import { publicationIndexes } from '@/lib/website/paper-content'
 
 export type ProjectOption = {
@@ -35,7 +37,7 @@ export default function ExternalPublicationForm({
 }: {
   action: (
     formData: FormData
-  ) => Promise<void>
+  ) => Promise<FormResult>
   projects: ProjectOption[]
   publication?: ExternalPublicationRow
   linkedProjectIds?: string[]
@@ -53,7 +55,7 @@ export default function ExternalPublicationForm({
 
 
   return (
-    <form
+    <ActionForm
       action={action}
       data-website-editable={
         websiteEditable
@@ -356,7 +358,7 @@ export default function ExternalPublicationForm({
           {submitLabel}
         </Button>
       </div>
-    </form>
+    </ActionForm>
   )
 }
 

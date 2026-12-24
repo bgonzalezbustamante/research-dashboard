@@ -12,6 +12,7 @@ type DailyLog = {
 
 type DailyLogSectionProps = {
   date: string
+  period: string
   log: DailyLog
   error?: string
 }
@@ -55,6 +56,7 @@ function formatDate(
 
 export default function DailyLogSection({
   date,
+  period,
   log,
   error,
 }: DailyLogSectionProps) {
@@ -123,6 +125,12 @@ export default function DailyLogSection({
             type="hidden"
             name="log_date"
             value={date}
+          />
+
+          <input
+            type="hidden"
+            name="period"
+            value={period}
           />
 
           <div className="max-w-xs">

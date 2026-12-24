@@ -7,6 +7,7 @@ import {
   requireDashboardOwner,
 } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 import { isValidHttpUrl } from '@/lib/validation/url'
 
 const allowedStatuses = new Set([
@@ -474,7 +475,7 @@ function getProjectErrorMessage(
 
 export async function createProject(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const fields =
@@ -483,10 +484,10 @@ export async function createProject(
     )
 
   if (!fields.ok) {
-    projectsRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -545,13 +546,13 @@ export async function createProject(
       error
     )
 
-    projectsRedirect(
-      'error',
-      getProjectErrorMessage(
-        error.code,
-        error.message
-      )
-    )
+    return {
+      error:
+        getProjectErrorMessage(
+          error.code,
+          error.message
+        ),
+    }
   }
 
   revalidatePath('/projects')
@@ -566,7 +567,7 @@ export async function createProject(
 
 export async function updateProject(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const projectId =
@@ -576,10 +577,10 @@ export async function updateProject(
     )
 
   if (!projectId) {
-    projectsRedirect(
-      'error',
-      'Project ID is required.'
-    )
+    return {
+      error:
+        'Project ID is required.',
+    }
   }
 
   const fields =
@@ -588,10 +589,10 @@ export async function updateProject(
     )
 
   if (!fields.ok) {
-    projectsRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -651,13 +652,13 @@ export async function updateProject(
       error
     )
 
-    projectsRedirect(
-      'error',
-      getProjectErrorMessage(
-        error.code,
-        error.message
-      )
-    )
+    return {
+      error:
+        getProjectErrorMessage(
+          error.code,
+          error.message
+        ),
+    }
   }
 
   revalidatePath('/projects')

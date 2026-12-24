@@ -49,10 +49,11 @@ export const releases: ReleaseNote[] = [
       {
         title: 'Saving and deleting',
         items: [
+          'Forms keep everything you typed when something is wrong or the connection drops, and say why next to the button.',
           'A double click no longer saves twice, and every delete asks you to confirm.',
           'Wrong dates and conflicting choices are explained instead of being dropped without notice.',
           'If someone else changed the same website text while you had it open, you are told instead of overwriting it.',
-          'Filters clear properly when you press Reset.',
+          'Filters clear properly when you press Reset, and Hours keeps your day, week, month or year view after saving.',
         ],
       },
       {

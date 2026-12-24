@@ -9,6 +9,7 @@ import {
   readExternalPublicationFields,
 } from '@/lib/papers/external-publications'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 
 function getRequiredText(
   formData: FormData,
@@ -55,13 +56,17 @@ function revalidateOtherPapers() {
   revalidatePath('/projects')
 }
 
+// The form keeps its text after a refusal, so it still holds the old version.
+const staleFormMessage =
+  'This publication changed since you opened the page. Copy your changes, reload the page and try again.'
+
 const stalePublicationMessage =
   'This publication changed since you opened the page. Review the latest version and try again.'
 
 // Guards Owner saves against lost updates: a Website Editor may edit their
 // own publication while the Owner has the page open, so the form carries the
 // updated_at it was rendered from and the save is refused if it moved on.
-async function assertPublicationUnchanged(
+async function findPublicationConflict(
   supabase: Awaited<
     ReturnType<typeof createClient>
   >,
@@ -80,22 +85,14 @@ async function assertPublicationUnchanged(
     .maybeSingle()
 
   if (error || !data) {
-    otherPapersRedirect(
-      'error',
-      'That external publication was not found.'
-    )
+    return 'That external publication was not found.'
   }
 
-  if (
-    !expectedUpdatedAt ||
+  return !expectedUpdatedAt ||
     data.updated_at !==
       expectedUpdatedAt
-  ) {
-    otherPapersRedirect(
-      'error',
-      stalePublicationMessage
-    )
-  }
+    ? staleFormMessage
+    : null
 }
 
 function publicationErrorMessage(
@@ -109,7 +106,7 @@ function publicationErrorMessage(
 
 export async function createExternalPublication(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const result =
@@ -118,11 +115,11 @@ export async function createExternalPublication(
     )
 
   if (!result.fields) {
-    otherPapersRedirect(
-      'error',
-      result.error ??
-        'The external publication is invalid.'
-    )
+    return {
+      error:
+        result.error ??
+        'The external publication is invalid.',
+    }
   }
 
   const supabase =
@@ -140,13 +137,13 @@ export async function createExternalPublication(
       error
     )
 
-    otherPapersRedirect(
-      'error',
-      publicationErrorMessage(
-        error.code,
-        'The external publication could not be created.'
-      )
-    )
+    return {
+      error:
+        publicationErrorMessage(
+          error.code,
+          'The external publication could not be created.'
+        ),
+    }
   }
 
   revalidateOtherPapers()
@@ -159,7 +156,7 @@ export async function createExternalPublication(
 
 export async function updateExternalPublication(
   formData: FormData
-) {
+): Promise<FormResult> {
   const access =
     await requireDashboardOwner()
 
@@ -170,10 +167,10 @@ export async function updateExternalPublication(
     )
 
   if (!id) {
-    otherPapersRedirect(
-      'error',
-      'External publication ID is required.'
-    )
+    return {
+      error:
+        'External publication ID is required.',
+    }
   }
 
   const result =
@@ -182,25 +179,32 @@ export async function updateExternalPublication(
     )
 
   if (!result.fields) {
-    otherPapersRedirect(
-      'error',
-      result.error ??
-        'The external publication is invalid.'
-    )
+    return {
+      error:
+        result.error ??
+        'The external publication is invalid.',
+    }
   }
 
   const supabase =
     await createClient()
 
-  await assertPublicationUnchanged(
-    supabase,
-    access.ownerId,
-    id,
-    getOptionalText(
-      formData,
-      'expected_updated_at'
+  const conflict =
+    await findPublicationConflict(
+      supabase,
+      access.ownerId,
+      id,
+      getOptionalText(
+        formData,
+        'expected_updated_at'
+      )
     )
-  )
+
+  if (conflict) {
+    return {
+      error: conflict,
+    }
+  }
 
   const { error } =
     await supabase.rpc(
@@ -217,13 +221,13 @@ export async function updateExternalPublication(
       error
     )
 
-    otherPapersRedirect(
-      'error',
-      publicationErrorMessage(
-        error.code,
-        'The external publication could not be saved.'
-      )
-    )
+    return {
+      error:
+        publicationErrorMessage(
+          error.code,
+          'The external publication could not be saved.'
+        ),
+    }
   }
 
   revalidateOtherPapers()

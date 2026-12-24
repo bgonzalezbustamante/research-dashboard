@@ -10,6 +10,7 @@ import {
   type ExternalPublicationRow,
 } from '@/lib/papers/external-publications'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 
 function getRequiredText(
   formData: FormData,
@@ -42,33 +43,33 @@ function editorPublicationsRedirect(
 function readEditorPublicationFields(
   formData: FormData
 ) {
-  const result =
+  const { fields, error } =
     readExternalPublicationFields(
       formData
     )
 
-  if (!result.fields) {
-    editorPublicationsRedirect(
-      'error',
-      result.error ??
-        'The publication is invalid.'
-    )
+  if (!fields) {
+    return {
+      error:
+        error ??
+        'The publication is invalid.',
+    }
   }
 
-  const { fields } = result
-
   return {
-    p_title: fields.p_title,
-    p_authors: fields.p_authors,
-    p_publication_year:
-      fields.p_publication_year,
-    p_published_on:
-      fields.p_published_on,
-    p_venue: fields.p_venue,
-    p_doi_url: fields.p_doi_url,
-    p_publication_url:
-      fields.p_publication_url,
-    p_language: fields.p_language,
+    fields: {
+      p_title: fields.p_title,
+      p_authors: fields.p_authors,
+      p_publication_year:
+        fields.p_publication_year,
+      p_published_on:
+        fields.p_published_on,
+      p_venue: fields.p_venue,
+      p_doi_url: fields.p_doi_url,
+      p_publication_url:
+        fields.p_publication_url,
+      p_language: fields.p_language,
+    },
   }
 }
 
@@ -81,13 +82,19 @@ function revalidateEditorPublications() {
 
 export async function createMyExternalPublication(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireWebsiteEditorAccess()
 
-  const fields =
+  const result =
     readEditorPublicationFields(
       formData
     )
+
+  if (!result.fields) {
+    return {
+      error: result.error,
+    }
+  }
 
   const supabase =
     await createClient()
@@ -95,7 +102,7 @@ export async function createMyExternalPublication(
   const { error } =
     await supabase.rpc(
       'create_my_external_publication',
-      fields
+      result.fields
     )
 
   if (error) {
@@ -104,12 +111,12 @@ export async function createMyExternalPublication(
       error
     )
 
-    editorPublicationsRedirect(
-      'error',
-      error.code === '53400'
-        ? `You already have ${editorPendingPublicationLimit} publications awaiting review. Add more once the Dashboard Owner has reviewed some of them.`
-        : 'The publication could not be added.'
-    )
+    return {
+      error:
+        error.code === '53400'
+          ? `You already have ${editorPendingPublicationLimit} publications awaiting review. Add more once the Dashboard Owner has reviewed some of them.`
+          : 'The publication could not be added.',
+    }
   }
 
   revalidateEditorPublications()
@@ -122,7 +129,7 @@ export async function createMyExternalPublication(
 
 export async function updateMyExternalPublication(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireWebsiteEditorAccess()
 
   const id =
@@ -132,16 +139,22 @@ export async function updateMyExternalPublication(
     )
 
   if (!id) {
-    editorPublicationsRedirect(
-      'error',
-      'Publication ID is required.'
-    )
+    return {
+      error:
+        'Publication ID is required.',
+    }
   }
 
-  const fields =
+  const result =
     readEditorPublicationFields(
       formData
     )
+
+  if (!result.fields) {
+    return {
+      error: result.error,
+    }
+  }
 
   const supabase =
     await createClient()
@@ -163,10 +176,10 @@ export async function updateMyExternalPublication(
     )
 
   if (loadError || !current) {
-    editorPublicationsRedirect(
-      'error',
-      'That publication was not found among your own.'
-    )
+    return {
+      error:
+        'That publication was not found among your own.',
+    }
   }
 
   // The Dashboard Owner may have edited it while the page was open.
@@ -177,10 +190,10 @@ export async function updateMyExternalPublication(
       'expected_updated_at'
     )
   ) {
-    editorPublicationsRedirect(
-      'error',
-      'This publication changed since you opened the page. Review the latest version and try again.'
-    )
+    return {
+      error:
+        'This publication changed since you opened the page. Copy your changes, reload the page and try again.',
+    }
   }
 
   const { error } =
@@ -188,7 +201,7 @@ export async function updateMyExternalPublication(
       'update_my_external_publication',
       {
         p_id: id,
-        ...fields,
+        ...result.fields,
       }
     )
 
@@ -198,12 +211,12 @@ export async function updateMyExternalPublication(
       error
     )
 
-    editorPublicationsRedirect(
-      'error',
-      error.code === '42501'
-        ? 'Only your own publications can be edited.'
-        : 'The publication could not be saved.'
-    )
+    return {
+      error:
+        error.code === '42501'
+          ? 'Only your own publications can be edited.'
+          : 'The publication could not be saved.',
+    }
   }
 
   revalidateEditorPublications()

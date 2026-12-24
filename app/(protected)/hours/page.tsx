@@ -885,6 +885,9 @@ export default async function HoursPage({
           date={
             selectedDate
           }
+          period={
+            selectedPeriod
+          }
           log={
             selectedDailyLog
               ? {

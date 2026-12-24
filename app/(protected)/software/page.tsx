@@ -1,4 +1,5 @@
 import PageHeader from '@/components/page-header'
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
@@ -818,7 +819,7 @@ export default async function SoftwarePage({
           Add software
         </h2>
 
-        <form
+        <ActionForm
           action={createSoftware}
           className="mt-5"
         >
@@ -831,7 +832,7 @@ export default async function SoftwarePage({
               Create software item
             </Button>
           </div>
-        </form>
+        </ActionForm>
       </Card>
 
       {sortedItems.length > 0 && (
@@ -1039,7 +1040,7 @@ export default async function SoftwarePage({
                       Edit software
                     </summary>
 
-                    <form
+                    <ActionForm
                       action={updateSoftware}
                       className="mt-5"
                     >
@@ -1065,7 +1066,7 @@ export default async function SoftwarePage({
                           Save software
                         </Button>
                       </div>
-                    </form>
+                    </ActionForm>
 
                     <ConfirmAction
                       action={deleteSoftware}
