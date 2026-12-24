@@ -5,6 +5,7 @@ import ListPagination from '@/components/ui/list-pagination'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
@@ -2492,40 +2493,20 @@ export default async function ProjectsPage({
                         </div>
                       </form>
 
-                      <div className="mt-6 border-t border-oxford-stone pt-5">
-                        <form
-                          action={
-                            deleteProject
+                      <ConfirmAction
+                        action={deleteProject}
+                        label="Delete project"
+                        description="Permanently delete this project and its associations. Papers, activity labels and work sessions are not deleted."
+                        className="mt-6 border-t border-oxford-stone pt-5"
+                      >
+                        <input
+                          type="hidden"
+                          name="project_id"
+                          value={
+                            project.id
                           }
-                        >
-                          <input
-                            type="hidden"
-                            name="project_id"
-                            value={
-                              project.id
-                            }
-                          />
-
-                          <Button
-                            type="submit"
-                            variant="danger"
-                          >
-                            Delete project
-                          </Button>
-                        </form>
-
-                        <p className="mt-2 text-xs leading-5 text-oxford-ash">
-                          Deleting a
-                          project removes
-                          only its project
-                          record and
-                          associations. It
-                          does not delete
-                          papers, activity
-                          labels, or work
-                          sessions.
-                        </p>
-                      </div>
+                        />
+                      </ConfirmAction>
                     </>
                   )}
                 </Card>

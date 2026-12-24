@@ -1,6 +1,7 @@
 import PageHeader from '@/components/page-header'
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { verifyOrigin } from '@/lib/documents/manifest'
 import { createClient } from '@/lib/supabase/server'
@@ -383,9 +384,11 @@ export default async function DocumentsPage({
                 <div className="mt-4 grid gap-4 lg:grid-cols-2">
                   {document.status ===
                     'registered' && (
-                    <form
+                    <ConfirmAction
                       action={revokeSignedDocument}
-                      className="grid gap-2"
+                      label="Revoke document"
+                      confirmLabel="Confirm revocation"
+                      description="The verification site will show this document as revoked, with the note below. This cannot be undone."
                     >
                       <input
                         type="hidden"
@@ -393,32 +396,24 @@ export default async function DocumentsPage({
                         value={document.code}
                       />
 
-                      <label
-                        htmlFor={`note-${document.code}`}
-                        className={labelClass}
-                      >
-                        Revocation note (public)
-                      </label>
-
-                      <input
-                        id={`note-${document.code}`}
-                        name="note"
-                        type="text"
-                        maxLength={1000}
-                        placeholder="Superseded by a corrected version"
-                        className={inputClass}
-                      />
-
                       <div>
-                        <Button
-                          type="submit"
-                          variant="warning"
-                          size="compact"
+                        <label
+                          htmlFor={`note-${document.code}`}
+                          className={labelClass}
                         >
-                          Revoke document
-                        </Button>
+                          Revocation note (public)
+                        </label>
+
+                        <input
+                          id={`note-${document.code}`}
+                          name="note"
+                          type="text"
+                          maxLength={1000}
+                          placeholder="Superseded by a corrected version"
+                          className={inputClass}
+                        />
                       </div>
-                    </form>
+                    </ConfirmAction>
                   )}
 
                   <form

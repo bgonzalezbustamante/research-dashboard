@@ -17,6 +17,7 @@ import { setMilestoneFlowSavvy } from '@/app/(protected)/papers/milestone-action
 
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 
 type AllocationType =
   | 'paper'
@@ -1167,10 +1168,10 @@ export default function PlanningWorkspace({
                         </form>
                       </details>
 
-                      <form
-                        action={
-                          deletePlanningBlockedEvent
-                        }
+                      <ConfirmAction
+                        action={deletePlanningBlockedEvent}
+                        label="Delete dated event"
+                        description="Permanently delete this event from every period it covers."
                         className="mt-3"
                       >
                         <input
@@ -1178,6 +1179,7 @@ export default function PlanningWorkspace({
                           name="period_start"
                           value={periodStart}
                         />
+
                         <input
                           type="hidden"
                           name="event_id"
@@ -1185,15 +1187,7 @@ export default function PlanningWorkspace({
                             allocation.source_id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          size="compact"
-                          variant="danger"
-                        >
-                          Delete dated event
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     </div>
                   )}
 
@@ -1321,10 +1315,10 @@ export default function PlanningWorkspace({
                         </form>
                       </details>
 
-                      <form
-                        action={
-                          deletePlanningAllocation
-                        }
+                      <ConfirmAction
+                        action={deletePlanningAllocation}
+                        label="Delete legacy allocation"
+                        description="Permanently delete this allocation. Legacy allocations can no longer be added."
                         className="mt-3"
                       >
                         <input
@@ -1332,6 +1326,7 @@ export default function PlanningWorkspace({
                           name="period_start"
                           value={periodStart}
                         />
+
                         <input
                           type="hidden"
                           name="allocation_id"
@@ -1339,15 +1334,7 @@ export default function PlanningWorkspace({
                             allocation.id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          size="compact"
-                          variant="danger"
-                        >
-                          Delete legacy allocation
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     </div>
                   )}
                 </Card>

@@ -5,6 +5,7 @@ import ListPagination from '@/components/ui/list-pagination'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
@@ -1445,10 +1446,10 @@ export default async function ConferencesPage({
                         </form>
                       </details>
 
-                      <form
-                        action={
-                          deleteConferencePresentation
-                        }
+                      <ConfirmAction
+                        action={deleteConferencePresentation}
+                        label="Delete presentation"
+                        description="Permanently delete this presentation and its Project links."
                         className="mt-4"
                       >
                         <input
@@ -1458,15 +1459,7 @@ export default async function ConferencesPage({
                             presentation.id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          variant="danger"
-                        >
-                          Delete
-                          presentation
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     </>
                   )}
                 </Card>

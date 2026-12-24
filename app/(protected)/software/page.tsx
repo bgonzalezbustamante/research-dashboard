@@ -2,6 +2,7 @@ import PageHeader from '@/components/page-header'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
 
@@ -1066,8 +1067,10 @@ export default async function SoftwarePage({
                       </div>
                     </form>
 
-                    <form
+                    <ConfirmAction
                       action={deleteSoftware}
+                      label="Delete software"
+                      description="Permanently delete this software item and its public details."
                       className="mt-4 border-t border-oxford-stone pt-4"
                     >
                       <input
@@ -1075,14 +1078,7 @@ export default async function SoftwarePage({
                         name="software_id"
                         value={item.id}
                       />
-
-                      <Button
-                        type="submit"
-                        variant="danger"
-                      >
-                        Delete software
-                      </Button>
-                    </form>
+                    </ConfirmAction>
                   </details>
                 </Card>
               )

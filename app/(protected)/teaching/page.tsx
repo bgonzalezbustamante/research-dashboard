@@ -3,6 +3,7 @@ import ListPagination from '@/components/ui/list-pagination'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
@@ -2269,10 +2270,10 @@ export default async function TeachingPage({
                           </Button>
                         </form>
 
-                        <form
-                          action={
-                            deleteTeachingItem
-                          }
+                        <ConfirmAction
+                          action={deleteTeachingItem}
+                          label="Delete teaching item"
+                          description="Permanently delete this teaching item and its public details."
                           className="mt-4 border-t border-oxford-stone pt-4"
                         >
                           <input
@@ -2282,14 +2283,7 @@ export default async function TeachingPage({
                               item.id
                             }
                           />
-
-                          <Button
-                            type="submit"
-                            variant="danger"
-                          >
-                            Delete teaching item
-                          </Button>
-                        </form>
+                        </ConfirmAction>
                       </details>
                     )}
                   </Card>
