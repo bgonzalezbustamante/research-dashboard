@@ -1,4 +1,7 @@
+'use client'
+
 import type { ButtonHTMLAttributes } from 'react'
+import { useFormStatus } from 'react-dom'
 
 type ButtonVariant =
   | 'primary'
@@ -39,16 +42,27 @@ const sizeClasses: Record<ButtonSize, string> = {
     'px-2.5 py-1 text-xs',
 }
 
+// A submit button switches off while its form is saving, so a double click
+// sends one save. Forms with method="get" never report a pending state.
 export default function Button({
   variant = 'primary',
   size = 'default',
   className = '',
   type = 'button',
+  disabled = false,
   ...props
 }: ButtonProps) {
+  const { pending } =
+    useFormStatus()
+
   return (
     <button
       type={type}
+      disabled={
+        disabled ||
+        (type === 'submit' &&
+          pending)
+      }
       className={`inline-flex items-center justify-center rounded-md font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oxford-blue disabled:cursor-not-allowed disabled:opacity-50 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       {...props}
     />

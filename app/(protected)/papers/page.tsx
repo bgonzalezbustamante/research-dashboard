@@ -1440,6 +1440,14 @@ export default async function PapersPage({
       </div>
 
       <form
+        // A new key when the address changes, so Reset and the stage cards
+        // also update the fields.
+        key={[
+          query,
+          statusFilter,
+          publicationIndexFilter,
+          sort,
+        ].join('|')}
         method="get"
         className="mb-6 rounded-lg border border-oxford-stone bg-white p-4"
       >

@@ -6,6 +6,8 @@ Research Dashboard is the canonical administrative source for the structured aca
 
 Authenticated Dashboard modules may read and write the underlying Supabase tables according to the application permission model.
 
+`supabase/migrations` starts on 24 August 2026 and records every change since then. Fifteen tables are older and have no migration that creates them: `papers`, `authors`, `paper_authors`, `paper_links`, `paper_history`, `paper_milestones`, `paper_members`, `citation_snapshots`, `conference_presentations`, `activity_labels`, `daily_logs`, `work_sessions`, `planning_periods`, `planning_allocations` and `profiles`. The migrations alone therefore cannot rebuild the database: a full rebuild starts from a backup.
+
 ### Access roles
 
 Row Level Security policies and `SECURITY DEFINER` RPC checks in `supabase/migrations` enforce three roles; the application's page and action guards (`lib/auth/dashboard-access.ts`, `lib/supabase/proxy.ts`) mirror them for convenience only.
@@ -30,6 +32,8 @@ Biweekly Planning is a derived view rather than the canonical store for new comm
 Conference and dated blocked-event commitments use inclusive calendar dates, including weekends, and split automatically across half-month Planning periods. Multiple presentation records for the same conference event (same event name, short name, start date, and end date) are grouped into one attendance/trip commitment so presenting more than once at one conference does not double-count capacity. Teaching converts 0/1/2 committed days per week to 0/2/4 committed days in every active half-month. Exact dated overlaps between genuinely distinct commitments remain additive and are surfaced as overlapping commitments instead of being silently deduplicated.
 
 Per-period FlowSavvy/Calendar state for Conference, Teaching and dated blocked-event sources is stored separately from the source records. Source scheduling changes reset that state. Historical manual Planning allocations remain available as legacy records for continuity but are no longer the authoring model for new blocked commitments.
+
+Period load, the commitment cards and the Annual timeline show work still to be done, so completed milestones leave them. The planned figures of "Planned vs actual" and of the Dashboard's yearly analytics keep the days of completed milestones, in the half-month of their target date (`lib/planning/planned-days.ts`). The Dashboard's yearly Blocked planned figure adds the same derived commitments as Planning to the legacy records.
 
 The Annual timeline is a derived navigation view over the same half-month periods. Its calendar colours reuse the Period load classification based on total committed days: Open = 0, Light = 1–5, Moderate = 6–10, Full = 11–15, and Overcommitted = 16+. Changing years preserves the selected month and half-month; individual calendar dates navigate to the corresponding fortnight.
 

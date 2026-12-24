@@ -19,6 +19,7 @@ import {
 import type { ExternalPublicationCollectionRow } from '@/lib/papers/external-publications'
 import { selectAllRows } from '@/lib/supabase/select-all-rows'
 import { createClient } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/validation/uuid'
 
 import {
   archivePaper,
@@ -225,6 +226,10 @@ export default async function PaperPage({
   const access =
     await requireDashboardAccess()
 
+  if (!isUuid(id)) {
+    notFound()
+  }
+
   const supabase =
     await createClient()
 
@@ -412,7 +417,8 @@ export default async function PaperPage({
         highlight_text,
         highlight_image_filename,
         highlight_image_alt,
-        highlight_image_caption
+        highlight_image_caption,
+        updated_at
       `)
       .eq('paper_id', id)
       .maybeSingle(),
@@ -538,8 +544,8 @@ export default async function PaperPage({
         )
       )
 
-  // Collections are optional on this page: a load error (for example before
-  // the collections migration is applied) shows none instead of failing.
+  // Collections are optional on this page: a load error shows none instead of
+  // failing, and the form then leaves the saved ones alone.
   if (collectionsResult.error) {
     console.error(
       'Could not load collections:',
@@ -578,6 +584,7 @@ export default async function PaperPage({
       highlight_image_filename: null,
       highlight_image_alt: null,
       highlight_image_caption: null,
+      updated_at: null,
     }) as PaperPublicMetadata
 
   const totalPaperMinutes =

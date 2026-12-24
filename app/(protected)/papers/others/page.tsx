@@ -6,6 +6,7 @@ import ExternalPublicationForm from '@/components/papers/external-publication-fo
 import PapersTabs from '@/components/papers/papers-tabs'
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import { requireDashboardAccess } from '@/lib/auth/dashboard-access'
 import {
   suggestExternalPublicationSlug,
@@ -194,6 +195,12 @@ export default async function OtherPapersPage({
     )
   }
 
+  if (paperCollectionItemsResult.error) {
+    throw new Error(
+      `Could not load papers in collections: ${paperCollectionItemsResult.error.message}`
+    )
+  }
+
   const collections =
     (collectionsResult.data ??
       []) as ExternalPublicationCollectionRow[]
@@ -279,22 +286,12 @@ export default async function OtherPapersPage({
     }
   }
 
-  // The Owner's own Papers in each collection. A load error (for example
-  // before the collections migration is applied) shows none.
-  if (paperCollectionItemsResult.error) {
-    console.error(
-      'Could not load paper collection items:',
-      paperCollectionItemsResult.error
-    )
-  }
-
+  // The Owner's own Papers in each collection.
   const papersByCollection =
     new Map<string, CollectionPaper[]>()
 
-  for (const item of (paperCollectionItemsResult.error
-    ? []
-    : paperCollectionItemsResult.data ??
-      []) as unknown as PaperCollectionItemRow[]) {
+  for (const item of (paperCollectionItemsResult.data ??
+    []) as unknown as PaperCollectionItemRow[]) {
     const metadata =
       Array.isArray(
         item.papers
@@ -663,14 +660,25 @@ export default async function OtherPapersPage({
                           publication.updated_at ??
                           ''
                         }
-                        suggestedSlug={suggestExternalPublicationSlug(
-                          publication.title,
-                          publication.publication_year
-                        )}
+                        initialSlug={
+                          publication.slug ??
+                          suggestExternalPublicationSlug(
+                            publication.title,
+                            publication.publication_year
+                          )
+                        }
                         collections={
                           collections
                         }
+                        linkedCollectionIds={
+                          collectionIdsByPublication.get(
+                            publication.id
+                          ) ?? []
+                        }
                         projects={projects}
+                        linkedProjectIds={
+                          linkedProjectIds
+                        }
                       />
                     )}
 
@@ -703,10 +711,10 @@ export default async function OtherPapersPage({
                         submitLabel="Save external publication"
                       />
 
-                      <form
-                        action={
-                          deleteExternalPublication
-                        }
+                      <ConfirmAction
+                        action={deleteExternalPublication}
+                        label="Delete external publication"
+                        description="Permanently delete this publication. It leaves every Project, collection and website that shows it."
                         className="mt-5 border-t border-oxford-stone pt-4"
                       >
                         <input
@@ -716,15 +724,7 @@ export default async function OtherPapersPage({
                             publication.id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                        >
-                          Delete external
-                          publication
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     </details>
                   )}
                 </Card>
@@ -981,10 +981,10 @@ export default async function OtherPapersPage({
                         </div>
                       </form>
 
-                      <form
-                        action={
-                          deleteExternalPublicationCollection
-                        }
+                      <ConfirmAction
+                        action={deleteExternalPublicationCollection}
+                        label="Delete collection"
+                        description="Permanently delete this collection. Its publications stay in the library, but websites that read the collection stop showing them."
                         className="mt-5 border-t border-oxford-stone pt-4"
                       >
                         <input
@@ -994,22 +994,7 @@ export default async function OtherPapersPage({
                             collection.id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                        >
-                          Delete collection
-                        </Button>
-
-                        <p className="mt-2 text-xs text-oxford-ash">
-                          Publications stay in
-                          the library; only
-                          their membership in
-                          this collection is
-                          removed.
-                        </p>
-                      </form>
+                      </ConfirmAction>
                     </details>
                   </Card>
                 )

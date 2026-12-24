@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { readOptionalDate } from '@/lib/validation/date'
 
 type MilestoneStatus =
   | 'planned'
@@ -48,20 +49,25 @@ function getOptionalText(
 
 function getOptionalDate(
   formData: FormData,
-  name: string
+  name: string,
+  label: string,
+  paperId: string
 ) {
-  const value = getOptionalText(
-    formData,
-    name
-  )
+  const result =
+    readOptionalDate(
+      formData,
+      name,
+      label
+    )
 
-  if (!value) {
-    return null
+  if (result.date === undefined) {
+    redirectWithError(
+      paperId,
+      result.error
+    )
   }
 
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? value
-    : null
+  return result.date
 }
 
 function getStatus(
@@ -79,6 +85,9 @@ function getStatus(
 
 const committedDaysError =
   'Committed days must be a whole number from 1 to 15.'
+
+const flowSavvyWithoutDaysError =
+  'A milestone in FlowSavvy/Calendar needs committed days. Enter the days or untick FlowSavvy/Calendar.'
 
 function getCommittedDays(
   formData: FormData,
@@ -239,7 +248,9 @@ export async function createMilestone(
   const targetDate =
     getOptionalDate(
       formData,
-      'target_date'
+      'target_date',
+      'Target date',
+      paperId
     )
 
   const committedDays =
@@ -259,17 +270,28 @@ export async function createMilestone(
   }
 
   const flowsavvyAdded =
-    committedDays !== null &&
     getCheckbox(
       formData,
       'flowsavvy_added'
     )
 
+  if (
+    flowsavvyAdded &&
+    committedDays === null
+  ) {
+    redirectWithError(
+      paperId,
+      flowSavvyWithoutDaysError
+    )
+  }
+
   const completedOn =
     status === 'completed'
       ? getOptionalDate(
           formData,
-          'completed_on'
+          'completed_on',
+          'Completed on',
+          paperId
         ) ?? getAmsterdamDate()
       : null
 
@@ -374,7 +396,9 @@ export async function updateMilestone(
   const targetDate =
     getOptionalDate(
       formData,
-      'target_date'
+      'target_date',
+      'Target date',
+      paperId
     )
 
   const committedDays =
@@ -426,11 +450,23 @@ export async function updateMilestone(
       committedDays
 
   const requestedFlowSavvy =
-    committedDays !== null &&
     getCheckbox(
       formData,
       'flowsavvy_added'
     )
+
+  // Removing the days of a ticked milestone resets the tick, as the form
+  // says. Ticking one that never had days is a slip worth reporting.
+  if (
+    requestedFlowSavvy &&
+    committedDays === null &&
+    existing.committed_days === null
+  ) {
+    redirectWithError(
+      paperId,
+      flowSavvyWithoutDaysError
+    )
+  }
 
   const flowsavvyAdded =
     capacityChanged
@@ -449,7 +485,9 @@ export async function updateMilestone(
     status === 'completed'
       ? getOptionalDate(
           formData,
-          'completed_on'
+          'completed_on',
+          'Completed on',
+          paperId
         ) ?? getAmsterdamDate()
       : null
 

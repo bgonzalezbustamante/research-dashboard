@@ -7,7 +7,9 @@ import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
 import { requireWebsiteEditorAccess } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { isUuid } from '@/lib/validation/uuid'
 import type { WebsiteEditorPaper } from '@/lib/website/editor-papers'
+import { citationVersion } from '@/lib/website/paper-content'
 
 import { updatePaperWebsiteContent } from '../actions'
 
@@ -20,9 +22,6 @@ type WebsiteEditorPaperPageProps = {
     saved?: string
   }>
 }
-
-const uuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export default async function WebsiteEditorPaperPage({
   params,
@@ -38,7 +37,7 @@ export default async function WebsiteEditorPaperPage({
 
   await requireWebsiteEditorAccess()
 
-  if (!uuidPattern.test(paperId)) {
+  if (!isUuid(paperId)) {
     notFound()
   }
 
@@ -195,6 +194,14 @@ export default async function WebsiteEditorPaperPage({
                 type="hidden"
                 name="paper_id"
                 value={paper.paper_id}
+              />
+
+              <input
+                type="hidden"
+                name="expected_citation_version"
+                value={citationVersion(
+                  paper
+                )}
               />
 
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">

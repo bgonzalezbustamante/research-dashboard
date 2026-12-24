@@ -3,6 +3,7 @@ import ListPagination from '@/components/ui/list-pagination'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
@@ -306,6 +307,7 @@ export default async function TeachingPage({
         'is_break',
         false
       )
+      .is('merged_into_id', null)
       .eq(
         'major_activity',
         'teaching'
@@ -1259,7 +1261,17 @@ export default async function TeachingPage({
         )}
 
 
-      <form method="get" className="mt-8 rounded-lg border border-oxford-stone bg-white p-4">
+      <form
+        key={[
+          searchQuery,
+          institutionFilter,
+          roleFilter,
+          levelFilter,
+          currentFilter,
+        ].join('|')}
+        method="get"
+        className="mt-8 rounded-lg border border-oxford-stone bg-white p-4"
+      >
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
           <div>
             <label htmlFor="teaching-search" className={labelClass}>Search</label>
@@ -2269,10 +2281,10 @@ export default async function TeachingPage({
                           </Button>
                         </form>
 
-                        <form
-                          action={
-                            deleteTeachingItem
-                          }
+                        <ConfirmAction
+                          action={deleteTeachingItem}
+                          label="Delete teaching item"
+                          description="Permanently delete this teaching item and its public details."
                           className="mt-4 border-t border-oxford-stone pt-4"
                         >
                           <input
@@ -2282,14 +2294,7 @@ export default async function TeachingPage({
                               item.id
                             }
                           />
-
-                          <Button
-                            type="submit"
-                            variant="danger"
-                          >
-                            Delete teaching item
-                          </Button>
-                        </form>
+                        </ConfirmAction>
                       </details>
                     )}
                   </Card>

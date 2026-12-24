@@ -6,7 +6,7 @@ import SiteFooter from '@/components/site-footer'
 type EmailChangePageProps = {
   searchParams: Promise<{
     error?: string
-    error_description?: string
+    error_code?: string
   }>
 }
 
@@ -15,10 +15,15 @@ export default async function EmailChangePage({
 }: EmailChangePageProps) {
   const params = await searchParams
 
+  // Fixed texts: the address could have been written by anyone.
   const errorMessage =
-    params.error_description ??
-    params.error ??
-    ''
+    params.error_code ===
+    'otp_expired'
+      ? 'The confirmation link has expired or was already used.'
+      : params.error ||
+          params.error_code
+        ? 'The email confirmation could not be completed.'
+        : null
 
   return (
     <div className="flex min-h-screen flex-col bg-oxford-off-white text-oxford-charcoal">
@@ -36,7 +41,7 @@ export default async function EmailChangePage({
             {errorMessage ? (
               <>
                 <p className="mt-4 text-sm leading-6 text-red-700">
-                  The email confirmation could not be completed: {errorMessage}
+                  {errorMessage}
                 </p>
                 <p className="mt-3 text-sm leading-6 text-oxford-ash">
                   Return to your Account page and request the change again if necessary.

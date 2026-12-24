@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import PlanningYearCalendar from '@/components/planning/planning-year-calendar'
 import Card from '@/components/ui/card'
+import { sumPlannedDays } from '@/lib/planning/planned-days'
 
 type AllocationType =
   | 'paper'
@@ -45,10 +46,18 @@ type ActualPaperHours = {
   minutes: number
 }
 
+type PlannedResearch = {
+  paper_id: string | null
+  short_title: string
+  committed_days: number
+}
+
 type PlanningAnalyticsSectionProps = {
   selectedPeriodStart: string
   selectedPeriodEnd: string
   periods: AnalyticsPeriod[]
+  plannedResearch:
+    PlannedResearch[]
   actualPaperHours:
     ActualPaperHours[]
 }
@@ -264,6 +273,7 @@ export default function PlanningAnalyticsSection({
   selectedPeriodStart,
   selectedPeriodEnd,
   periods,
+  plannedResearch,
   actualPaperHours,
 }: PlanningAnalyticsSectionProps) {
   const selectedYear =
@@ -338,26 +348,26 @@ export default function PlanningAnalyticsSection({
       }
     >()
 
-  for (const allocation of
-    selectedAllocations) {
-    if (
-      allocation.allocation_type !==
-        'paper' ||
-      !allocation.paper_id
-    ) {
+  for (const plan of
+    plannedResearch) {
+    if (!plan.paper_id) {
       continue
     }
 
     plannedPaperHours.set(
-      allocation.paper_id,
+      plan.paper_id,
       {
         minutes:
-          allocation.committed_days *
-          MINUTES_PER_PLANNED_DAY,
+          (
+            plannedPaperHours.get(
+              plan.paper_id
+            )?.minutes ?? 0
+          ) +
+          plan.committed_days *
+            MINUTES_PER_PLANNED_DAY,
 
         shortTitle:
-          allocation.paper_short_title ??
-          'Unknown paper',
+          plan.short_title,
       }
     )
   }
@@ -449,7 +459,9 @@ export default function PlanningAnalyticsSection({
     )
 
   const plannedResearchMinutes =
-    selectedStats.paperDays *
+    sumPlannedDays(
+      plannedResearch
+    ) *
     MINUTES_PER_PLANNED_DAY
 
   const plannedBlockedMinutes =
@@ -475,7 +487,7 @@ export default function PlanningAnalyticsSection({
       <div className="space-y-6">
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-60 flex-1">
               <h3 className="font-serif text-xl font-semibold text-oxford-blue">
                 Annual timeline
               </h3>
@@ -544,6 +556,9 @@ export default function PlanningAnalyticsSection({
               work for{' '}
               {selectedPeriodStart} to{' '}
               {selectedPeriodEnd}.
+              Completed milestones
+              count here, by target
+              date.
             </p>
           </div>
 

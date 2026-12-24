@@ -10,6 +10,7 @@ import ButtonLink from '@/components/ui/button-link'
 import { requireDashboardAccess } from '@/lib/auth/dashboard-access'
 import { resolveHoursPenguin } from '@/lib/hours/penguin-state'
 import { createClient } from '@/lib/supabase/server'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type AnalyticsPeriod =
   | 'day'
@@ -823,7 +824,7 @@ export default async function HoursPage({
             </Link>
 
             <ButtonLink
-              href={`/hours?date=${today}&period=${selectedPeriod}`}
+              href={`/hours?period=${selectedPeriod}`}
               variant="secondary"
             >
               Today
@@ -838,6 +839,7 @@ export default async function HoursPage({
           </div>
 
           <form
+            key={selectedDate}
             method="get"
             className="mt-4 flex flex-col gap-3 border-t border-oxford-stone pt-4 sm:flex-row sm:items-end"
           >
@@ -861,6 +863,7 @@ export default async function HoursPage({
                 id="hours-date"
                 name="date"
                 type="date"
+                {...dateInputLimits}
                 defaultValue={
                   selectedDate
                 }

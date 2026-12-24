@@ -418,6 +418,7 @@ export default async function AuthorDirectoryPage({
       </Card>
 
       <form
+        key={sort}
         method="get"
         className="mt-6 flex flex-col gap-3 rounded-lg border border-oxford-stone bg-white p-4 sm:flex-row sm:items-end sm:justify-between"
       >

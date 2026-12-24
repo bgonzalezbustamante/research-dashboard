@@ -16,18 +16,22 @@ export default function ApproveExternalPublicationForm({
   action,
   publicationId,
   expectedUpdatedAt,
-  suggestedSlug,
+  initialSlug,
   collections,
+  linkedCollectionIds,
   projects,
+  linkedProjectIds,
 }: {
   action: (
     formData: FormData
   ) => Promise<void>
   publicationId: string
   expectedUpdatedAt: string
-  suggestedSlug: string
+  initialSlug: string
   collections: ExternalPublicationCollectionRow[]
+  linkedCollectionIds: string[]
   projects: ProjectOption[]
+  linkedProjectIds: string[]
 }) {
   return (
     <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -80,7 +84,7 @@ export default function ApproveExternalPublicationForm({
               autoCapitalize="none"
               spellCheck={false}
               defaultValue={
-                suggestedSlug
+                initialSlug
               }
               className={inputClass}
             />
@@ -88,10 +92,16 @@ export default function ApproveExternalPublicationForm({
 
           <CollectionCheckboxes
             collections={collections}
+            linkedCollectionIds={
+              linkedCollectionIds
+            }
           />
 
           <ProjectCheckboxes
             projects={projects}
+            linkedProjectIds={
+              linkedProjectIds
+            }
           />
         </div>
 

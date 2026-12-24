@@ -7,6 +7,7 @@ import {
   updateCitationSnapshot,
 } from '@/app/(protected)/papers/citation-actions'
 import Button from '@/components/ui/button'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type CitationSnapshot = {
   id: string
@@ -240,6 +241,7 @@ export default function CitationSnapshotHistory({
                 id={`citation-date-${snapshot.id}`}
                 name="captured_on"
                 type="date"
+                {...dateInputLimits}
                 required
                 defaultValue={
                   snapshot.captured_on

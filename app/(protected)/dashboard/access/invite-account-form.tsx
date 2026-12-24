@@ -54,7 +54,7 @@ export default function InviteAccountForm({
                   Dashboard Viewer
                 </span>
                 <span className="mt-0.5 block text-xs leading-5 text-oxford-ash">
-                  Read-only access to Dashboard, Hours, Planning and all Papers.
+                  Read-only access to Dashboard, Hours, Planning, all Papers, Projects, Conferences and Teaching.
                 </span>
               </span>
             </label>

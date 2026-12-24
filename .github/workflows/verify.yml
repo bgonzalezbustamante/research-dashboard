@@ -67,6 +67,9 @@ jobs:
       - name: Check document registration links
         run: npm run test:documents
 
+      - name: Check paper order, text and dates
+        run: npm run test:papers
+
       - name: Check Planning and Hours calculations
         run: npm run test:planning
 

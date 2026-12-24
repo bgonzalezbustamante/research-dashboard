@@ -152,7 +152,12 @@ export async function setMajorActivity(
 
     redirectToLabels(
       returnDate,
-      'The major activity classification could not be saved.'
+      error?.code === '23514' &&
+        error.message.includes(
+          'Teaching Portfolio'
+        )
+        ? 'This label is linked to a Teaching item. Unlink it on the Teaching page before changing its major activity.'
+        : 'The major activity classification could not be saved.'
     )
   }
 

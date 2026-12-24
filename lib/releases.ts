@@ -28,6 +28,7 @@ export const releases: ReleaseNote[] = [
         items: [
           'Committed days on a milestone can be any number from 1 to 15, instead of only 5, 10 or 15. Leave the field blank for no planning allocation.',
           'Ticking a commitment as added to FlowSavvy/Calendar is now a single checkbox on each card and milestone, instead of separate Mark added / Mark not added buttons.',
+          'Planned vs actual keeps the days of milestones you have completed, and new dated events start on the period you are looking at.',
         ],
       },
       {
@@ -36,12 +37,22 @@ export const releases: ReleaseNote[] = [
           'Weekly signals now includes Overdue milestones, next to workload and coffee.',
           'The Research pipeline comes straight after, with a count of papers at each stage and how close each paper’s next milestone is.',
           'The Current planning period card is gone; the Planning page shows period capacity.',
+          'The yearly planned figures count conferences, Teaching, holidays and completed milestones.',
         ],
       },
       {
         title: 'Other papers',
         items: [
           'Publications by other authors can have a citation, an abstract, a publication index, and preprint, code and dataset links, like your own papers. Partner sites can show them.',
+        ],
+      },
+      {
+        title: 'Saving and deleting',
+        items: [
+          'A double click no longer saves twice, and every delete asks you to confirm.',
+          'Wrong dates and conflicting choices are explained instead of being dropped without notice.',
+          'If someone else changed the same website text while you had it open, you are told instead of overwriting it.',
+          'Filters clear properly when you press Reset.',
         ],
       },
       {

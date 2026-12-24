@@ -14,6 +14,10 @@ import {
   type PlanningMilestone,
 } from '@/lib/planning/milestone-planning'
 import {
+  combineResearchPlans,
+  type MilestonePlan,
+} from '@/lib/planning/planned-days'
+import {
   deriveSourceBackedPlanning,
   findPlanningOverlaps,
   type BlockedEventPlanningSource,
@@ -424,6 +428,7 @@ export default async function PlanningPage({
         title,
         target_date,
         committed_days,
+        status,
         flowsavvy_added,
         flowsavvy_added_at,
         papers (
@@ -432,9 +437,13 @@ export default async function PlanningPage({
           archived_at
         )
       `)
-      .eq(
+      // Completed milestones only feed "Planned vs actual".
+      .in(
         'status',
-        'planned'
+        [
+          'planned',
+          'completed',
+        ]
       )
       .not(
         'committed_days',
@@ -760,7 +769,11 @@ export default async function PlanningPage({
   const milestoneRows:
     PlanningMilestone[] =
     (milestonesResult.data ??
-      []).flatMap(
+      []).filter(
+      (milestone) =>
+        milestone.status ===
+        'planned'
+    ).flatMap(
       (milestone) => {
         const paper =
           Array.isArray(
@@ -872,6 +885,21 @@ export default async function PlanningPage({
             `${allocation.period_start}:${allocation.paper_id}`
           )
         )
+    )
+
+  const researchPlans =
+    combineResearchPlans(
+      (milestonesResult.data ??
+        []) as MilestonePlan[],
+      manualAllocations.filter(
+        (allocation) =>
+          allocation.allocation_type ===
+          'paper'
+      )
+    ).filter(
+      (plan) =>
+        plan.period_start ===
+        selectedPeriodStart
     )
 
   const combinedAllocations:
@@ -1078,6 +1106,24 @@ export default async function PlanningPage({
           )
       )
 
+  const plannedResearch =
+    researchPlans.map(
+      (plan) => ({
+        paper_id:
+          plan.paper_id,
+        short_title:
+          (
+            plan.paper_id
+              ? paperById.get(
+                  plan.paper_id
+                )?.short_title
+              : null
+          ) ?? 'Unknown paper',
+        committed_days:
+          plan.committed_days,
+      })
+    )
+
   const periodLabel =
     formatPeriodLabel(
       selectedPeriodStart,
@@ -1182,6 +1228,9 @@ export default async function PlanningPage({
           selectedPeriodEnd
         }
         periods={analyticsPeriods}
+        plannedResearch={
+          plannedResearch
+        }
         actualPaperHours={
           actualPaperHours
         }

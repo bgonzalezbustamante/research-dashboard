@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { requireDashboardAccess } from '@/lib/auth/dashboard-access'
+import { getMergeErrorMessage } from '@/lib/hours/merge-error'
 import { createClient } from '@/lib/supabase/server'
 
 function getRequiredText(
@@ -421,12 +422,11 @@ export async function consolidateLocationLabels(
       error
     )
 
-    const message =
-      error.message?.trim()
-
     redirectMergeError(
-      message ||
+      getMergeErrorMessage(
+        error,
         'The location labels could not be consolidated.'
+      )
     )
   }
 

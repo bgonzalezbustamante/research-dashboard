@@ -7,12 +7,21 @@ import { selectAllRows } from '@/lib/supabase/select-all-rows'
 import { createClient } from '@/lib/supabase/server'
 
 import {
-  type MonthlySummary,
   type TimeAnalyticsDailyLog,
   formatDuration,
   getDurationMinutes,
   summariseMonths,
 } from '@/lib/hours/analytics'
+import {
+  combineResearchPlans,
+  sumPlannedDays,
+} from '@/lib/planning/planned-days'
+import {
+  deriveSourceBackedPlanning,
+  type BlockedEventPlanningSource,
+  type ConferencePlanningSource,
+  type TeachingPlanningSource,
+} from '@/lib/planning/source-backed-planning'
 
 type DailyLogRow = {
   id: string
@@ -85,12 +94,6 @@ type CitationSnapshotRow = {
 type CrossModuleAnalyticsSectionProps = {
   year: number
 }
-
-type MonthlyStats =
-  MonthlySummary & {
-    researchDays: number
-    blockedDays: number
-  }
 
 type MajorActivityKey =
   | 'research'
@@ -325,6 +328,9 @@ export default async function CrossModuleAnalyticsSection({
     citationSnapshotsResult,
     cumulativeSessionsResult,
     planningMilestonesResult,
+    conferencesResult,
+    teachingResult,
+    blockedEventsResult,
   ] = await Promise.all([
     supabase
       .from('daily_logs')
@@ -414,9 +420,13 @@ export default async function CrossModuleAnalyticsSection({
         target_date,
         committed_days
       `)
-      .eq(
+      // Completed work was planned too; only cancelled milestones drop out.
+      .in(
         'status',
-        'planned'
+        [
+          'planned',
+          'completed',
+        ]
       )
       .not(
         'committed_days',
@@ -435,6 +445,52 @@ export default async function CrossModuleAnalyticsSection({
       .lte(
         'target_date',
         yearEnd
+      ),
+
+    supabase
+      .from(
+        'conference_presentations'
+      )
+      .select(`
+        id,
+        event_name,
+        event_short_name,
+        start_date,
+        end_date,
+        personal_attendance,
+        involves_trip
+      `),
+
+    supabase
+      .from('teaching_portfolio')
+      .select(`
+        id,
+        name,
+        start_year,
+        end_year,
+        is_current,
+        planning_months,
+        committed_days_per_week
+      `),
+
+    supabase
+      .from(
+        'planning_blocked_events'
+      )
+      .select(`
+        id,
+        event_type,
+        start_date,
+        end_date,
+        notes
+      `)
+      .lte(
+        'start_date',
+        yearEnd
+      )
+      .gte(
+        'end_date',
+        yearStart
       ),
   ])
 
@@ -465,6 +521,24 @@ export default async function CrossModuleAnalyticsSection({
   if (planningMilestonesResult.error) {
     throw new Error(
       `Could not load milestone-backed planning analytics: ${planningMilestonesResult.error.message}`
+    )
+  }
+
+  if (conferencesResult.error) {
+    throw new Error(
+      `Could not load conference planning analytics: ${conferencesResult.error.message}`
+    )
+  }
+
+  if (teachingResult.error) {
+    throw new Error(
+      `Could not load Teaching planning analytics: ${teachingResult.error.message}`
+    )
+  }
+
+  if (blockedEventsResult.error) {
+    throw new Error(
+      `Could not load blocked-event planning analytics: ${blockedEventsResult.error.message}`
     )
   }
 
@@ -671,102 +745,65 @@ export default async function CrossModuleAnalyticsSection({
       })
     )
 
-  const monthlyStats:
-    MonthlyStats[] =
+  const monthlyStats =
     summariseMonths(
       analyticsLogs,
       year
-    ).map(
-      (month) => ({
-        ...month,
-        researchDays: 0,
-        blockedDays: 0,
-      })
     )
 
-  const milestonePlanningKeys =
-    new Set<string>()
+  const legacyAllocations =
+    planningAllocations.flatMap(
+      (allocation) => {
+        const periodStart =
+          periodStartById.get(
+            allocation.planning_period_id
+          )
 
-  for (const milestone of
-    planningMilestones) {
-    const day =
-      Number(
-        milestone.target_date.slice(
-          8,
-          10
-        )
-      )
-
-    const periodStart =
-      `${milestone.target_date.slice(
-        0,
-        8
-      )}${day <= 15 ? '01' : '16'}`
-
-    milestonePlanningKeys.add(
-      `${periodStart}:${milestone.paper_id}`
-    )
-
-    const month =
-      Number(
-        milestone.target_date.slice(
-          5,
-          7
-        )
-      )
-
-    const stats =
-      monthlyStats[month - 1]
-
-    if (stats) {
-      stats.researchDays +=
-        milestone.committed_days
-    }
-  }
-
-  for (const allocation of
-    planningAllocations) {
-    const periodStart =
-      periodStartById.get(
-        allocation.planning_period_id
-      )
-
-    if (!periodStart) {
-      continue
-    }
-
-    const month =
-      Number(
-        periodStart.slice(5, 7)
-      )
-
-    const stats =
-      monthlyStats[month - 1]
-
-    if (!stats) {
-      continue
-    }
-
-    if (
-      allocation.allocation_type ===
-      'paper'
-    ) {
-      if (
-        allocation.paper_id &&
-        milestonePlanningKeys.has(
-          `${periodStart}:${allocation.paper_id}`
-        )
-      ) {
-        continue
+        return periodStart
+          ? [{
+              ...allocation,
+              period_start:
+                periodStart,
+            }]
+          : []
       }
+    )
 
-      stats.researchDays +=
-        allocation.committed_days
-    } else {
-      stats.blockedDays +=
-        allocation.committed_days
-    }
-  }
+  const annualResearchDays =
+    sumPlannedDays(
+      combineResearchPlans(
+        planningMilestones,
+        legacyAllocations.filter(
+          (allocation) =>
+            allocation.allocation_type ===
+            'paper'
+        )
+      )
+    )
+
+  // The same commitments Planning shows: legacy blocked days plus attended
+  // conferences, Teaching and dated events.
+  const annualBlockedDays =
+    sumPlannedDays([
+      ...legacyAllocations.filter(
+        (allocation) =>
+          allocation.allocation_type ===
+          'blocked'
+      ),
+      ...deriveSourceBackedPlanning({
+        year,
+        conferences:
+          (conferencesResult.data ??
+            []) as ConferencePlanningSource[],
+        teaching:
+          (teachingResult.data ??
+            []) as TeachingPlanningSource[],
+        blockedEvents:
+          (blockedEventsResult.data ??
+            []) as BlockedEventPlanningSource[],
+        states: [],
+      }),
+    ])
 
   const annualNetMinutes =
     monthlyStats.reduce(
@@ -792,22 +829,6 @@ export default async function CrossModuleAnalyticsSection({
       0
     )
 
-  const annualResearchDays =
-    monthlyStats.reduce(
-      (total, month) =>
-        total +
-        month.researchDays,
-      0
-    )
-
-  const annualBlockedDays =
-    monthlyStats.reduce(
-      (total, month) =>
-        total +
-        month.blockedDays,
-      0
-    )
-
   const annualWorkingDays =
     monthlyStats.reduce(
       (total, month) =>
@@ -823,9 +844,19 @@ export default async function CrossModuleAnalyticsSection({
       0
     )
 
+  // Coffees on days without work stay in the total, not in the average.
+  const workingDayCoffeeCount =
+    analyticsLogs.reduce(
+      (total, log) =>
+        log.sessions.length > 0
+          ? total + log.coffee_count
+          : total,
+      0
+    )
+
   const averageCoffeesPerWorkingDay =
     annualWorkingDays > 0
-      ? annualCoffeeCount /
+      ? workingDayCoffeeCount /
         annualWorkingDays
       : 0
 

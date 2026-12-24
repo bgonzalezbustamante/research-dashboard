@@ -18,10 +18,11 @@
     "test:backups": "npm run build:backups-core && node --test tests/backups/*.test.mjs",
     "check:backups": "npm run test:backups",
     "test:documents": "node --test tests/documents/*.test.mjs",
+    "test:papers": "node --test tests/papers/*.test.mjs tests/validation/*.test.mjs",
     "test:planning": "node --test tests/planning/*.test.mjs tests/hours/*.test.mjs"
   },
   "dependencies": {
-    "@bgonzalezbustamante/catholic-calendar": "0.1.0-beta.2",
+    "@bgonzalezbustamante/catholic-calendar": "0.2.0-beta.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.2",

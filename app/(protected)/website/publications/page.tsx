@@ -1,8 +1,8 @@
 import PageHeader from '@/components/page-header'
 import ExternalPublicationForm from '@/components/papers/external-publication-form'
-import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
 import { requireWebsiteEditorAccess } from '@/lib/auth/dashboard-access'
 import {
   editorPendingPublicationLimit,
@@ -234,11 +234,11 @@ export default async function EditorPublicationsPage({
                     />
 
                     {awaitingReview ? (
-                      <form
-                        action={
-                          deleteMyExternalPublication
-                        }
-                        data-website-editable="true"
+                      <ConfirmAction
+                        action={deleteMyExternalPublication}
+                        label="Delete publication"
+                        description="Permanently delete this suggestion."
+                        websiteEditable
                         className="mt-5 border-t border-oxford-stone pt-4"
                       >
                         <input
@@ -248,14 +248,7 @@ export default async function EditorPublicationsPage({
                             publication.id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                        >
-                          Delete publication
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     ) : (
                       <p className="mt-5 border-t border-oxford-stone pt-4 text-xs text-oxford-ash">
                         Published entries can

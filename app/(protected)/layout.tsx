@@ -65,7 +65,7 @@ export default async function ProtectedLayout({
       'Viewer + Website Editor access. Dashboard-wide access is read-only; under Website you can edit the public Website content of assigned papers.'
   } else if (isViewer) {
     accessMessage =
-      'Read-only access. You can browse Dashboard, Hours, Planning, and Papers, but changes are disabled.'
+      'Read-only access. You can browse Dashboard, Hours, Planning, Papers, Projects, Conferences and Teaching, but changes are disabled.'
   } else if (isWebsiteEditor) {
     accessMessage =
       'Website Editor access. You can edit the public Website content of the papers assigned to you.'

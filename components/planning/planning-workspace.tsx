@@ -17,6 +17,8 @@ import { setMilestoneFlowSavvy } from '@/app/(protected)/papers/milestone-action
 
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
+import ConfirmAction from '@/components/ui/confirm-action'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type AllocationType =
   | 'paper'
@@ -552,6 +554,7 @@ export default function PlanningWorkspace({
           </p>
 
           <form
+            key={periodStart}
             action={
               createPlanningBlockedEvent
             }
@@ -610,6 +613,7 @@ export default function PlanningWorkspace({
                   id="blocked-event-start"
                   name="start_date"
                   type="date"
+                  {...dateInputLimits}
                   required
                   defaultValue={
                     periodStart
@@ -630,6 +634,7 @@ export default function PlanningWorkspace({
                   id="blocked-event-end"
                   name="end_date"
                   type="date"
+                  {...dateInputLimits}
                   required
                   defaultValue={
                     periodEnd
@@ -1104,62 +1109,100 @@ export default function PlanningWorkspace({
                             }
                           />
 
-                          <select
-                            name="event_type"
-                            defaultValue={
-                              allocation.blocked_type ??
-                              'winter_holiday'
-                            }
-                            className={inputClass}
-                          >
-                            {blockedEventOptions.map(
-                              (option) => (
-                                <option
-                                  key={
-                                    option.value
-                                  }
-                                  value={
-                                    option.value
-                                  }
-                                >
-                                  {
-                                    option.label
-                                  }
-                                </option>
-                              )
-                            )}
-                          </select>
-
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <input
-                              name="start_date"
-                              type="date"
-                              required
+                          <div>
+                            <label
+                              htmlFor={`event-type-${allocation.source_id}`}
+                              className={labelClass}
+                            >
+                              Category
+                            </label>
+                            <select
+                              id={`event-type-${allocation.source_id}`}
+                              name="event_type"
                               defaultValue={
-                                allocation.range_start
+                                allocation.blocked_type ??
+                                'winter_holiday'
                               }
                               className={inputClass}
-                            />
-                            <input
-                              name="end_date"
-                              type="date"
-                              required
+                            >
+                              {blockedEventOptions.map(
+                                (option) => (
+                                  <option
+                                    key={
+                                      option.value
+                                    }
+                                    value={
+                                      option.value
+                                    }
+                                  >
+                                    {
+                                      option.label
+                                    }
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div>
+                              <label
+                                htmlFor={`event-start-${allocation.source_id}`}
+                                className={labelClass}
+                              >
+                                Start date
+                              </label>
+                              <input
+                                id={`event-start-${allocation.source_id}`}
+                                name="start_date"
+                                type="date"
+                                {...dateInputLimits}
+                                required
+                                defaultValue={
+                                  allocation.range_start
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`event-end-${allocation.source_id}`}
+                                className={labelClass}
+                              >
+                                End date
+                              </label>
+                              <input
+                                id={`event-end-${allocation.source_id}`}
+                                name="end_date"
+                                type="date"
+                                {...dateInputLimits}
+                                required
+                                defaultValue={
+                                  allocation.range_end
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor={`event-notes-${allocation.source_id}`}
+                              className={labelClass}
+                            >
+                              Notes
+                            </label>
+                            <textarea
+                              id={`event-notes-${allocation.source_id}`}
+                              name="notes"
+                              rows={3}
                               defaultValue={
-                                allocation.range_end
+                                allocation.notes ??
+                                ''
                               }
                               className={inputClass}
                             />
                           </div>
-
-                          <textarea
-                            name="notes"
-                            rows={3}
-                            defaultValue={
-                              allocation.notes ??
-                              ''
-                            }
-                            className={inputClass}
-                          />
 
                           <Button type="submit">
                             Save dated event
@@ -1167,10 +1210,10 @@ export default function PlanningWorkspace({
                         </form>
                       </details>
 
-                      <form
-                        action={
-                          deletePlanningBlockedEvent
-                        }
+                      <ConfirmAction
+                        action={deletePlanningBlockedEvent}
+                        label="Delete dated event"
+                        description="Permanently delete this event from every period it covers."
                         className="mt-3"
                       >
                         <input
@@ -1178,6 +1221,7 @@ export default function PlanningWorkspace({
                           name="period_start"
                           value={periodStart}
                         />
+
                         <input
                           type="hidden"
                           name="event_id"
@@ -1185,15 +1229,7 @@ export default function PlanningWorkspace({
                             allocation.source_id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          size="compact"
-                          variant="danger"
-                        >
-                          Delete dated event
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     </div>
                   )}
 
@@ -1321,10 +1357,10 @@ export default function PlanningWorkspace({
                         </form>
                       </details>
 
-                      <form
-                        action={
-                          deletePlanningAllocation
-                        }
+                      <ConfirmAction
+                        action={deletePlanningAllocation}
+                        label="Delete legacy allocation"
+                        description="Permanently delete this allocation. Legacy allocations can no longer be added."
                         className="mt-3"
                       >
                         <input
@@ -1332,6 +1368,7 @@ export default function PlanningWorkspace({
                           name="period_start"
                           value={periodStart}
                         />
+
                         <input
                           type="hidden"
                           name="allocation_id"
@@ -1339,15 +1376,7 @@ export default function PlanningWorkspace({
                             allocation.id
                           }
                         />
-
-                        <Button
-                          type="submit"
-                          size="compact"
-                          variant="danger"
-                        >
-                          Delete legacy allocation
-                        </Button>
-                      </form>
+                      </ConfirmAction>
                     </div>
                   )}
                 </Card>

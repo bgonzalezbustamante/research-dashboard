@@ -243,8 +243,12 @@ function withState(
         state.flowsavvy_added
     )
 
+  // A card can stand for several records, such as two talks at one
+  // conference. Changing one of them clears its tick, so the card stays
+  // ticked only while every record is.
   const added =
-    addedStates.length > 0
+    addedStates.length ===
+    allocation.source_ids.length
 
   const addedAt =
     addedStates

@@ -442,8 +442,16 @@ export default async function WorkSessionsSection({
                     id="session-label"
                     name="activity_label_id"
                     required
+                    defaultValue=""
                     className={inputClass}
                   >
+                    <option
+                      value=""
+                      disabled
+                    >
+                      Select activity
+                    </option>
+
                     {selectableLabels.map(
                       (label) => (
                         <option

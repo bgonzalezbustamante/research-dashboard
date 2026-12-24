@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
+import { getMergeErrorMessage } from '@/lib/hours/merge-error'
 import { createClient } from '@/lib/supabase/server'
 
 const MAX_COFFEE_COUNT = 32767
@@ -1214,12 +1215,11 @@ export async function consolidateActivityLabels(
       error
     )
 
-    const message =
-      error.message?.trim()
-
     redirectMergeError(
-      message ||
+      getMergeErrorMessage(
+        error,
         'The activity labels could not be consolidated.'
+      )
     )
   }
 

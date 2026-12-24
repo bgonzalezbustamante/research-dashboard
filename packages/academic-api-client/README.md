@@ -30,7 +30,7 @@ const academicApi = createAcademicApiClient(
 const papers = await academicApi.listPublicPapers()
 ```
 
-Use the Research Dashboard project URL and its **publishable** key, never a secret or service-role key. Anonymous callers can only execute the twenty Public RPC v1 functions.
+Use the Research Dashboard project URL and its **publishable** key, never a secret or service-role key. Anonymous callers can only execute the twenty-one Public RPC v1 functions.
 
 `createFetchTransport` POSTs to `<url>/rest/v1/rpc/<name>` with the publishable key, so a site does not need `@supabase/supabase-js`. A supabase-js client also works as a transport, because it exposes the same `rpc()` method:
 
@@ -133,7 +133,7 @@ The package provides:
 
 - canonical TypeScript resource types;
 - strict runtime validators with field-level diagnostics;
-- a transport-agnostic client for the twenty Public RPC v1 operations, plus a dependency-free fetch transport;
+- a transport-agnostic client for the twenty-one Public RPC v1 operations, plus a dependency-free fetch transport;
 - pure helpers for filtering by collection or Project and sorting by date;
 - generated contract metadata derived from `lib/academic-api-contract.json`.
 

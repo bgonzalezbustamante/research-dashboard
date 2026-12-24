@@ -254,6 +254,12 @@ export default function PlanningYearCalendar({
                       getPlanningLoadPresentation(
                         totalDays
                       )
+                    const loadText =
+                      `${load.label}, ${totalDays} ${
+                        totalDays === 1
+                          ? 'day'
+                          : 'days'
+                      }`
 
                     return (
                       <Link
@@ -265,7 +271,7 @@ export default function PlanningYearCalendar({
                           year,
                           month,
                           day
-                        )}`}
+                        )}: ${loadText}`}
                         aria-label={`${day} ${monthName(
                           year,
                           month
@@ -273,7 +279,7 @@ export default function PlanningYearCalendar({
                           year,
                           month,
                           day
-                        )}`}
+                        )}, ${loadText}`}
                         onMouseEnter={() =>
                           setHoveredPeriod(
                             period

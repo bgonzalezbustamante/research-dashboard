@@ -1,3 +1,4 @@
+import { readOptionalDate } from '@/lib/validation/date'
 import { isValidHttpUrl } from '@/lib/validation/url'
 import { readPaperWebsiteCitation } from '@/lib/website/paper-content'
 
@@ -243,20 +244,31 @@ export function readExternalPublicationFields(
     }
   }
 
-  const publishedOn =
-    getOptionalText(
+  const publishedOnResult =
+    readOptionalDate(
       formData,
-      'published_on'
+      'published_on',
+      'Publication date'
     )
 
   if (
+    publishedOnResult.date ===
+    undefined
+  ) {
+    return {
+      error:
+        publishedOnResult.error,
+    }
+  }
+
+  const publishedOn =
+    publishedOnResult.date
+
+  if (
     publishedOn &&
-    (!/^\d{4}-\d{2}-\d{2}$/.test(
-      publishedOn
-    ) ||
-      Number(
-        publishedOn.slice(0, 4)
-      ) !== publicationYear)
+    Number(
+      publishedOn.slice(0, 4)
+    ) !== publicationYear
   ) {
     return {
       error:

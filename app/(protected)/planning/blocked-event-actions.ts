@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { isValidDate } from '@/lib/validation/date'
 
 const blockedEventTypes =
   new Set([
@@ -35,44 +36,6 @@ function getOptionalText(
       formData,
       name
     ) || null
-  )
-}
-
-function isValidDate(
-  value: string
-) {
-  if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(
-      value
-    )
-  ) {
-    return false
-  }
-
-  const [
-    year,
-    month,
-    day,
-  ] = value
-    .split('-')
-    .map(Number)
-
-  const date =
-    new Date(
-      Date.UTC(
-        year,
-        month - 1,
-        day
-      )
-    )
-
-  return (
-    date.getUTCFullYear() ===
-      year &&
-    date.getUTCMonth() ===
-      month - 1 &&
-    date.getUTCDate() ===
-      day
   )
 }
 
@@ -214,7 +177,7 @@ function validate(
   ) {
     fail(
       periodStart,
-      'Start and end dates are required.'
+      'Start and end dates are required, between 1900 and 2100.'
     )
   }
 

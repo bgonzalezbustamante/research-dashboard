@@ -4,6 +4,10 @@ import { login } from './actions'
 import InstitutionStrip from '@/components/institution-strip'
 import SiteFooter from '@/components/site-footer'
 import Button from '@/components/ui/button'
+import {
+  getLoginError,
+  getLoginNotice,
+} from '@/lib/auth/login-messages'
 
 type LoginPageProps = {
   searchParams: Promise<{
@@ -15,7 +19,13 @@ type LoginPageProps = {
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps) {
-  const { error, message } = await searchParams
+  const params = await searchParams
+
+  const error =
+    getLoginError(params.error)
+
+  const message =
+    getLoginNotice(params.message)
 
   return (
     <div className="flex min-h-screen flex-col bg-oxford-off-white text-oxford-charcoal">

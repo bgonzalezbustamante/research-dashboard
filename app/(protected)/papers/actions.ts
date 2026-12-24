@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { readOptionalDate } from '@/lib/validation/date'
 import { isValidHttpUrl } from '@/lib/validation/url'
 
 const allowedStatuses = new Set([
@@ -57,24 +58,6 @@ function getOptionalText(
     : null
 }
 
-function getOptionalDate(
-  formData: FormData,
-  name: string
-) {
-  const value = getOptionalText(
-    formData,
-    name
-  )
-
-  if (!value) {
-    return null
-  }
-
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? value
-    : null
-}
-
 function getOptionalPositiveInteger(
   formData: FormData,
   name: string
@@ -113,7 +96,11 @@ function parseAuthors(formData: FormData) {
 
   return raw
     .split(/\r?\n/)
-    .map((author) => author.trim())
+    .map((author) =>
+      author
+        .trim()
+        .replace(/\s+/g, ' ')
+    )
     .filter(Boolean)
     .filter((author) => {
       const key =
@@ -278,6 +265,21 @@ function getPaperPayload(
     }
   }
 
+  const publishedOn =
+    readOptionalDate(
+      formData,
+      'published_on',
+      'Publication date'
+    )
+
+  if (
+    publishedOn.date === undefined
+  ) {
+    return {
+      error: publishedOn.error,
+    }
+  }
+
   let links
 
   try {
@@ -307,10 +309,8 @@ function getPaperPayload(
         formData,
         'current_venue'
       ),
-      publishedOn: getOptionalDate(
-        formData,
-        'published_on'
-      ),
+      publishedOn:
+        publishedOn.date,
       language,
     },
   }
