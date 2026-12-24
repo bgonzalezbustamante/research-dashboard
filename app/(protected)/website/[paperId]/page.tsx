@@ -8,6 +8,7 @@ import Card from '@/components/ui/card'
 import { requireWebsiteEditorAccess } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
 import type { WebsiteEditorPaper } from '@/lib/website/editor-papers'
+import { citationVersion } from '@/lib/website/paper-content'
 
 import { updatePaperWebsiteContent } from '../actions'
 
@@ -195,6 +196,14 @@ export default async function WebsiteEditorPaperPage({
                 type="hidden"
                 name="paper_id"
                 value={paper.paper_id}
+              />
+
+              <input
+                type="hidden"
+                name="expected_citation_version"
+                value={citationVersion(
+                  paper
+                )}
               />
 
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">

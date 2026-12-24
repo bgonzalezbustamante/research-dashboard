@@ -5,6 +5,7 @@ import {
   deleteHistoryEvent,
   updateHistoryEvent,
 } from '@/app/(protected)/papers/history-actions'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type HistoryEvent = {
   id: string
@@ -257,6 +258,7 @@ export default function HistorySection({
                 id="history_event_date"
                 name="event_date"
                 type="date"
+                {...dateInputLimits}
                 defaultValue={getToday()}
                 required
                 className={
@@ -567,6 +569,7 @@ export default function HistorySection({
                                 id={`history-date-${event.id}`}
                                 name="event_date"
                                 type="date"
+                                {...dateInputLimits}
                                 required
                                 defaultValue={
                                   event.event_date

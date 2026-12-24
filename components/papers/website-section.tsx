@@ -17,6 +17,7 @@ export type PaperPublicMetadata = {
   highlight_image_filename: string | null
   highlight_image_alt: string | null
   highlight_image_caption: string | null
+  updated_at: string | null
 }
 
 const inputClass =
@@ -117,6 +118,15 @@ export default function WebsiteSection({
               type="hidden"
               name="paper_id"
               value={paperId}
+            />
+
+            <input
+              type="hidden"
+              name="expected_updated_at"
+              value={
+                metadata.updated_at ??
+                ''
+              }
             />
 
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">

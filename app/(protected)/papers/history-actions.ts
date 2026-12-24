@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { readOptionalDate } from '@/lib/validation/date'
 
 type HistoryEventType =
   | 'submitted'
@@ -50,24 +51,6 @@ function getOptionalText(
   const trimmed = value.trim()
 
   return trimmed || null
-}
-
-function getOptionalDate(
-  formData: FormData,
-  name: string
-) {
-  const value = getOptionalText(
-    formData,
-    name
-  )
-
-  if (!value) {
-    return null
-  }
-
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? value
-    : null
 }
 
 function getOptionalPositiveInteger(
@@ -201,13 +184,26 @@ function getHistoryPayload(
     }
   }
 
+  const eventDate =
+    readOptionalDate(
+      formData,
+      'event_date',
+      'Event date'
+    )
+
+  if (
+    eventDate.date === undefined
+  ) {
+    return {
+      error: eventDate.error,
+    }
+  }
+
   return {
     payload: {
       eventDate:
-        getOptionalDate(
-          formData,
-          'event_date'
-        ) ?? getAmsterdamDate(),
+        eventDate.date ??
+        getAmsterdamDate(),
 
       eventType,
 

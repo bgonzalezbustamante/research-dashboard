@@ -18,6 +18,7 @@ import { setMilestoneFlowSavvy } from '@/app/(protected)/papers/milestone-action
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
 import ConfirmAction from '@/components/ui/confirm-action'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type AllocationType =
   | 'paper'
@@ -553,6 +554,7 @@ export default function PlanningWorkspace({
           </p>
 
           <form
+            key={periodStart}
             action={
               createPlanningBlockedEvent
             }
@@ -611,6 +613,7 @@ export default function PlanningWorkspace({
                   id="blocked-event-start"
                   name="start_date"
                   type="date"
+                  {...dateInputLimits}
                   required
                   defaultValue={
                     periodStart
@@ -631,6 +634,7 @@ export default function PlanningWorkspace({
                   id="blocked-event-end"
                   name="end_date"
                   type="date"
+                  {...dateInputLimits}
                   required
                   defaultValue={
                     periodEnd
@@ -1135,6 +1139,7 @@ export default function PlanningWorkspace({
                             <input
                               name="start_date"
                               type="date"
+                              {...dateInputLimits}
                               required
                               defaultValue={
                                 allocation.range_start
@@ -1144,6 +1149,7 @@ export default function PlanningWorkspace({
                             <input
                               name="end_date"
                               type="date"
+                              {...dateInputLimits}
                               required
                               defaultValue={
                                 allocation.range_end

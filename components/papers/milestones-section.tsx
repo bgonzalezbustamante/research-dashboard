@@ -8,6 +8,7 @@ import {
   reopenMilestone,
   updateMilestone,
 } from '@/app/(protected)/papers/milestone-actions'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type Milestone = {
   id: string
@@ -317,6 +318,7 @@ export default function MilestonesSection({
                 id="milestone_target_date"
                 name="target_date"
                 type="date"
+                {...dateInputLimits}
                 className={
                   inputClass
                 }
@@ -414,6 +416,7 @@ export default function MilestonesSection({
                 id="milestone_completed_on"
                 name="completed_on"
                 type="date"
+                {...dateInputLimits}
                 className={
                   inputClass
                 }
@@ -722,6 +725,7 @@ export default function MilestonesSection({
                               id={`milestone-target-${milestone.id}`}
                               name="target_date"
                               type="date"
+                              {...dateInputLimits}
                               defaultValue={
                                 milestone.target_date ??
                                 ''
@@ -811,6 +815,7 @@ export default function MilestonesSection({
                               id={`milestone-completed-${milestone.id}`}
                               name="completed_on"
                               type="date"
+                              {...dateInputLimits}
                               defaultValue={
                                 milestone.completed_on ??
                                 ''

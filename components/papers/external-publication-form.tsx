@@ -4,6 +4,7 @@ import {
   type ExternalPublicationCollectionRow,
   type ExternalPublicationRow,
 } from '@/lib/papers/external-publications'
+import { dateInputLimits } from '@/lib/validation/date'
 import { publicationIndexes } from '@/lib/website/paper-content'
 
 export type ProjectOption = {
@@ -180,6 +181,7 @@ export default function ExternalPublicationForm({
                 id={`${prefix}-date`}
                 name="published_on"
                 type="date"
+                {...dateInputLimits}
                 defaultValue={
                   publication?.published_on ??
                   ''

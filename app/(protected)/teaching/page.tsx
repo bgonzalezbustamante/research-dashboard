@@ -307,6 +307,7 @@ export default async function TeachingPage({
         'is_break',
         false
       )
+      .is('merged_into_id', null)
       .eq(
         'major_activity',
         'teaching'

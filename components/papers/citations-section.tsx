@@ -5,6 +5,7 @@ import CitationSnapshotHistory from '@/components/papers/citation-snapshot-histo
 import {
   createCitationSnapshot,
 } from '@/app/(protected)/papers/citation-actions'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type CitationSnapshot = {
   id: string
@@ -422,6 +423,7 @@ export default function CitationsSection({
                 id="citation_date"
                 name="captured_on"
                 type="date"
+                {...dateInputLimits}
                 defaultValue={
                   getToday()
                 }

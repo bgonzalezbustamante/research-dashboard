@@ -428,6 +428,7 @@ export default async function ProjectsPage({
         'is_break',
         false
       )
+      .is('merged_into_id', null)
       .order(
         'name',
         {

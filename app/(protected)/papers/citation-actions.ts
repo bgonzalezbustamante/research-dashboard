@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { readOptionalDate } from '@/lib/validation/date'
 
 function getRequiredText(
   formData: FormData,
@@ -14,24 +15,6 @@ function getRequiredText(
   return typeof value === 'string'
     ? value.trim()
     : ''
-}
-
-function getOptionalDate(
-  formData: FormData,
-  name: string
-) {
-  const value = getRequiredText(
-    formData,
-    name
-  )
-
-  if (!value) {
-    return null
-  }
-
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? value
-    : null
 }
 
 function getNonNegativeInteger(
@@ -144,15 +127,28 @@ function getCitationPayload(
     }
   }
 
+  const capturedOn =
+    readOptionalDate(
+      formData,
+      'captured_on',
+      'Captured on'
+    )
+
+  if (
+    capturedOn.date === undefined
+  ) {
+    return {
+      error: capturedOn.error,
+    }
+  }
+
   return {
     payload: {
       source,
       citationCount,
       capturedOn:
-        getOptionalDate(
-          formData,
-          'captured_on'
-        ) ?? getAmsterdamDate(),
+        capturedOn.date ??
+        getAmsterdamDate(),
     },
   }
 }

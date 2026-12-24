@@ -178,20 +178,29 @@ test('teaching takes two weeks of each active half-month within its years', () =
   assert.deepEqual(derive(2027, { teaching }), [])
 })
 
-test('a source card is either added to FlowSavvy or not, never partly', () => {
-  const [allocation] = derive(2026, {
-    conferences: [conference('a'), conference('b')],
-    states: [{
-      source_type: 'conference',
-      source_id: 'a',
-      period_start: '2026-05-01',
-      flowsavvy_added: true,
-      flowsavvy_added_at: '2026-04-01T10:00:00+00:00',
-    }],
+test('a source card is ticked only when every record behind it is', () => {
+  const state = (id) => ({
+    source_type: 'conference',
+    source_id: id,
+    period_start: '2026-05-01',
+    flowsavvy_added: true,
+    flowsavvy_added_at: '2026-04-01T10:00:00+00:00',
+  })
+  const conferences = [conference('a'), conference('b')]
+
+  const [partly] = derive(2026, { conferences, states: [state('a')] })
+
+  assert.equal(partly.flowsavvy_added, false)
+  assert.equal(partly.flowsavvy_count, 0)
+  assert.equal(partly.flowsavvy_total, 1)
+
+  const [added] = derive(2026, {
+    conferences,
+    states: [state('a'), state('b')],
   })
 
-  assert.equal(allocation.flowsavvy_added, true)
-  assert.equal(allocation.flowsavvy_count, allocation.flowsavvy_total)
+  assert.equal(added.flowsavvy_added, true)
+  assert.equal(added.flowsavvy_count, added.flowsavvy_total)
 })
 
 test('milestones of one Paper add up per half-month and can be partly added', () => {

@@ -7,6 +7,7 @@ import { requireWebsiteEditorAccess } from '@/lib/auth/dashboard-access'
 import {
   editorPendingPublicationLimit,
   readExternalPublicationFields,
+  type ExternalPublicationRow,
 } from '@/lib/papers/external-publications'
 import { createClient } from '@/lib/supabase/server'
 
@@ -144,6 +145,43 @@ export async function updateMyExternalPublication(
 
   const supabase =
     await createClient()
+
+  const {
+    data: publications,
+    error: loadError,
+  } = await supabase.rpc(
+    'list_my_external_publications'
+  )
+
+  const current =
+    (
+      (publications ??
+        []) as ExternalPublicationRow[]
+    ).find(
+      (publication) =>
+        publication.id === id
+    )
+
+  if (loadError || !current) {
+    editorPublicationsRedirect(
+      'error',
+      'That publication was not found among your own.'
+    )
+  }
+
+  // The Dashboard Owner may have edited it while the page was open.
+  if (
+    current.updated_at !==
+    getRequiredText(
+      formData,
+      'expected_updated_at'
+    )
+  ) {
+    editorPublicationsRedirect(
+      'error',
+      'This publication changed since you opened the page. Review the latest version and try again.'
+    )
+  }
 
   const { error } =
     await supabase.rpc(

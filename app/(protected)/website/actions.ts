@@ -8,7 +8,9 @@ import {
   requireWebsiteEditorAccess,
 } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import type { WebsiteEditorPaper } from '@/lib/website/editor-papers'
 import {
+  citationVersion,
   readPaperWebsiteCitation,
   readPaperWebsiteContent,
 } from '@/lib/website/paper-content'
@@ -20,6 +22,12 @@ const allowedVisibilities = new Set([
 
 const slugPattern =
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+// The Owner and a Website Editor can have the same paper open. Each form
+// carries the version it was rendered from, and a save on top of a newer one
+// is refused.
+const staleContentMessage =
+  'This paper’s website content changed since you opened the page. Review the latest version and try again.'
 
 function getRequiredText(
   formData: FormData,
@@ -157,6 +165,20 @@ export async function updatePublicPaperMetadata(
     )
   }
 
+  const expectedUpdatedAt =
+    getOptionalText(
+      formData,
+      'expected_updated_at'
+    )
+
+  if (!expectedUpdatedAt) {
+    paperWebsiteRedirect(
+      paperId,
+      'websiteError',
+      'Public metadata was not found for that paper.'
+    )
+  }
+
   const supabase =
     await createClient()
 
@@ -176,6 +198,10 @@ export async function updatePublicPaperMetadata(
       ...contentResult.content,
     })
     .eq('paper_id', paperId)
+    .eq(
+      'updated_at',
+      expectedUpdatedAt
+    )
     .select('paper_id')
     .maybeSingle()
 
@@ -204,7 +230,7 @@ export async function updatePublicPaperMetadata(
     paperWebsiteRedirect(
       paperId,
       'websiteError',
-      'Public metadata was not found for that paper.'
+      staleContentMessage
     )
   }
 
@@ -307,6 +333,48 @@ export async function updatePaperWebsiteContent(
 
   const supabase =
     await createClient()
+
+  const {
+    data: current,
+    error: currentError,
+  } = await supabase
+    .rpc(
+      'get_website_editor_paper',
+      {
+        p_paper_id: paperId,
+      }
+    )
+    .maybeSingle()
+
+  if (currentError) {
+    console.error(
+      'Website content could not be loaded:',
+      currentError
+    )
+
+    websiteEditorRedirect(
+      paperId,
+      'error',
+      'The Website content could not be saved.'
+    )
+  }
+
+  if (
+    current &&
+    citationVersion(
+      current as WebsiteEditorPaper
+    ) !==
+      getRequiredText(
+        formData,
+        'expected_citation_version'
+      )
+  ) {
+    websiteEditorRedirect(
+      paperId,
+      'error',
+      staleContentMessage
+    )
+  }
 
   // The RPC re-checks the assignment and writes only the citation and
   // publication index; Key highlight fields stay Owner-only.

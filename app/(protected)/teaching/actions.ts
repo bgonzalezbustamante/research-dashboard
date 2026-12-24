@@ -241,12 +241,10 @@ function validateTeachingFields(
     ) === 'on'
 
   const endYear =
-    isCurrent
-      ? null
-      : getOptionalYear(
-          formData,
-          'end_year'
-        )
+    getOptionalYear(
+      formData,
+      'end_year'
+    )
 
   const levels = [
     ...new Set(
@@ -365,6 +363,17 @@ function validateTeachingFields(
       ok: false,
       error:
         'Start year must use four digits between 1900 and 2100.',
+    }
+  }
+
+  if (
+    isCurrent &&
+    endYear !== null
+  ) {
+    return {
+      ok: false,
+      error:
+        'A course you still teach has no end year. Clear End year or untick Still teaching.',
     }
   }
 

@@ -10,6 +10,7 @@ import {
   requireDashboardAccess,
 } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { dateInputLimits } from '@/lib/validation/date'
 
 import {
   createConferencePresentation,
@@ -559,6 +560,7 @@ export default async function ConferencesPage({
                   id="new-conference-start-date"
                   name="start_date"
                   type="date"
+                  {...dateInputLimits}
                   required
                   className={inputClass}
                 />
@@ -576,6 +578,7 @@ export default async function ConferencesPage({
                   id="new-conference-end-date"
                   name="end_date"
                   type="date"
+                  {...dateInputLimits}
                   required
                   className={inputClass}
                 />
@@ -1134,6 +1137,7 @@ export default async function ConferencesPage({
                                 id={`start-date-${presentation.id}`}
                                 name="start_date"
                                 type="date"
+                                {...dateInputLimits}
                                 required
                                 defaultValue={
                                   presentation.start_date
@@ -1158,6 +1162,7 @@ export default async function ConferencesPage({
                                 id={`end-date-${presentation.id}`}
                                 name="end_date"
                                 type="date"
+                                {...dateInputLimits}
                                 required
                                 defaultValue={
                                   presentation.end_date

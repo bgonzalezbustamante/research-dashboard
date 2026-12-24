@@ -664,14 +664,25 @@ export default async function OtherPapersPage({
                           publication.updated_at ??
                           ''
                         }
-                        suggestedSlug={suggestExternalPublicationSlug(
-                          publication.title,
-                          publication.publication_year
-                        )}
+                        initialSlug={
+                          publication.slug ??
+                          suggestExternalPublicationSlug(
+                            publication.title,
+                            publication.publication_year
+                          )
+                        }
                         collections={
                           collections
                         }
+                        linkedCollectionIds={
+                          collectionIdsByPublication.get(
+                            publication.id
+                          ) ?? []
+                        }
                         projects={projects}
+                        linkedProjectIds={
+                          linkedProjectIds
+                        }
                       />
                     )}
 

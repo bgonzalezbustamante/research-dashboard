@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
+import { dateInputLimits } from '@/lib/validation/date'
 
 type PaperFormValues = {
   shortTitle?: string
@@ -312,6 +313,7 @@ export default function PaperForm({
               id="published_on"
               name="published_on"
               type="date"
+              {...dateInputLimits}
               defaultValue={
                 initialValues.publishedOn ??
                 ''

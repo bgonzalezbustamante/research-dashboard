@@ -412,7 +412,8 @@ export default async function PaperPage({
         highlight_text,
         highlight_image_filename,
         highlight_image_alt,
-        highlight_image_caption
+        highlight_image_caption,
+        updated_at
       `)
       .eq('paper_id', id)
       .maybeSingle(),
@@ -578,6 +579,7 @@ export default async function PaperPage({
       highlight_image_filename: null,
       highlight_image_alt: null,
       highlight_image_caption: null,
+      updated_at: null,
     }) as PaperPublicMetadata
 
   const totalPaperMinutes =

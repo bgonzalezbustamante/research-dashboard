@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import { readOptionalDate } from '@/lib/validation/date'
 import { isValidHttpUrl } from '@/lib/validation/url'
 
 const allowedPresentationTypes =
@@ -68,7 +69,9 @@ function parseAuthors(
   return raw
     .split(/\r?\n/)
     .map((author) =>
-      author.trim()
+      author
+        .trim()
+        .replace(/\s+/g, ' ')
     )
     .filter(Boolean)
     .filter((author) => {
@@ -83,27 +86,6 @@ function parseAuthors(
 
       return true
     })
-}
-
-function getOptionalDate(
-  formData: FormData,
-  name: string
-) {
-  const value =
-    getOptionalText(
-      formData,
-      name
-    )
-
-  if (!value) {
-    return null
-  }
-
-  return /^\d{4}-\d{2}-\d{2}$/.test(
-    value
-  )
-    ? value
-    : null
 }
 
 function conferencesRedirect(
@@ -152,17 +134,32 @@ function validateConferenceFields(
     }
   }
 
-  const startDate =
-    getOptionalDate(
+  const start =
+    readOptionalDate(
       formData,
-      'start_date'
+      'start_date',
+      'Conference start date'
     )
 
-  const endDate =
-    getOptionalDate(
+  const end =
+    readOptionalDate(
       formData,
-      'end_date'
+      'end_date',
+      'Conference end date'
     )
+
+  const dateError =
+    start.error ?? end.error
+
+  if (dateError) {
+    return {
+      ok: false as const,
+      error: dateError,
+    }
+  }
+
+  const startDate = start.date
+  const endDate = end.date
 
   if (!startDate || !endDate) {
     return {

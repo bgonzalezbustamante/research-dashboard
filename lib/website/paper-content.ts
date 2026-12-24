@@ -38,6 +38,18 @@ export type PaperWebsiteContent =
   PaperWebsiteCitation &
     PaperWebsiteHighlight
 
+// The citation and index a form was rendered from, as one line of JSON, so
+// line breaks survive the form unchanged.
+export function citationVersion({
+  publication_index,
+  citation,
+}: PaperWebsiteCitation) {
+  return JSON.stringify([
+    publication_index,
+    citation,
+  ])
+}
+
 type ReadResult<TContent> =
   | {
       content: TContent
