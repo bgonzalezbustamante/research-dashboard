@@ -4,6 +4,7 @@ import Link from 'next/link'
 import InstitutionStrip from '@/components/institution-strip'
 import SiteFooter from '@/components/site-footer'
 import academicApiContract from '@/lib/academic-api-contract.json'
+import { currentRelease } from '@/lib/releases'
 
 type ApiField = {
   name: string
@@ -290,7 +291,7 @@ export default function AcademicApiPage() {
                     href="/release-notes"
                     className="font-medium text-oxford-blue underline-offset-4 hover:underline"
                   >
-                    Velvet Torch
+                    {currentRelease.codename}
                   </Link>
                   . Contract
                   changes are recorded in

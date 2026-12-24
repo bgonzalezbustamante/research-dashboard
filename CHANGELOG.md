@@ -6,6 +6,7 @@
 
 - Started `v1.0.0-rc.7 "Winter Spruce"`: a milestone's committed days can be any whole number from 1 to 15.
 - Publications by other authors can carry the same public details as the Owner's Papers, and sites read them through a new Academic API operation.
+- A second review of the whole Dashboard fixed double saves, lost or overwritten details, planned figures that left commitments out, and one-click deletes.
 
 ### Code changes
 
@@ -19,7 +20,7 @@
 `Dashboard research pipeline`
 
 - Weekly signals now has three KPIs: Gross workload, Coffee and Overdue milestones. The overdue KPI keeps the count, the oldest overdue milestone and links to the papers concerned.
-- Removed the Current planning period card; the Planning page remains the place for period capacity. Its data loading went with it: the Dashboard no longer queries planning periods, planning allocations, conferences, Teaching, blocked events or source-backed Calendar state.
+- Removed the Current planning period card; the Planning page remains the place for period capacity. Its data loading went with it. The yearly analytics further down the page still read planning data.
 - The Research pipeline card now sits directly under Weekly signals. A stage strip counts non-archived papers in Writing / reframing, Review / revision, VOR typesetting and Standby, with the Papers page's labels and colours, and links to the matching Papers filter.
 - Each paper's next milestone shows a deadline cue ("in 5 days", "due today" or "3 days overdue" in orange), then its committed days and whether it is in FlowSavvy/Calendar. The selection and order of the top ten are unchanged.
 
@@ -41,6 +42,34 @@
 - Migration `20261222113747_tidy_indexes_and_editor_policy.sql` drops a duplicate index on conference presentations and evaluates the signed-in user once per query in the Website Editor assignments policy. Who can see which rows does not change.
 - Migration `20261222113847_remove_paper_notes.sql` removes the empty Paper Notes table, whose screen was removed in rc.6, and its use in the three account-deletion functions. It stops if the table holds any row. The `delete-dashboard-account` Edge Function no longer returns a note count. The new `supabase/tests/rc7_cleanup_policies.sql` covers account deletion and the policy with synthetic accounts.
 
+`Saves and deletes`
+
+- A submit button switches off while its form is saving. A double click used to save twice.
+- Deleting a presentation, project, software item, teaching item, dated event, legacy allocation, external publication, collection or editor suggestion takes two steps, as in the rest of the Dashboard, and so does revoking a signed document. They share `components/ui/confirm-action.tsx`.
+- The dates of "Add dated blocked event" follow the selected Planning period. They used to stay on the period opened first.
+- Approve and publish starts from the slug, collections and Projects already saved on the publication, instead of dropping them.
+- The Owner's Website settings, the Website Editor's citation form and the editors' own publications refuse a save when the content changed after the page was opened, so neither side overwrites the other's newer text.
+- Saves that dropped a value now explain why they stop: an End year together with Still teaching, FlowSavvy/Calendar without committed days, and dates that do not exist or fall outside 1900 to 2100 (`lib/validation/date.ts`, also the limits of the 19 date fields). A wrong date used to be dropped or replaced by today.
+- A conference with several presentations is ticked in FlowSavvy/Calendar only while every one of them is.
+- Adding a work session starts with no activity selected. Repeated spaces in an author's name no longer create a second author. Hours labels that were merged into another can no longer be linked to Projects or Teaching.
+
+`Planned and coffee figures`
+
+- Blocked planned, in the Dashboard's yearly analytics, counts attended conferences, Teaching and dated events as well as legacy blocked days, like Planning.
+- Research planned, there and in Planning's Planned vs actual, keeps the days of completed milestones. Period load, the cards and the Annual timeline are unchanged.
+- Coffees per working day leaves out coffees on days without work sessions. The yearly total still counts them.
+- Papers requiring attention that share a milestone date, or have none, follow status and then last update. The tie-break was documented but never ran for papers sharing a date.
+- Added tests for the planned figures, the attention order, dates and paper text (`npm run test:papers`, also in the Verify workflow).
+
+`Pages and messages`
+
+- The filters of Papers, Projects, Teaching, Conferences and Authors, and Go to date in Hours, follow the page after Reset, Previous or Next. Today in Hours opens the current day even if the page was loaded the day before.
+- Projects lists linked external publications for the Owner too. An invalid Paper address shows the not-found page. On phones, the Annual timeline heading keeps a readable width, and its days name the load of their period as well as colouring it. The fields of Edit dated event have labels.
+- Clear messages for a merge into a name that is taken, a new major activity for a label linked to Teaching, a course image name with an uppercase extension, and an account deletion that stops half way.
+- The sign-in, email-change, password-reset and invitation pages show fixed messages only. They used to show text taken from the address.
+- In paper text, names such as `run_model_v2` and amounts such as "$5 million to $8 million" stay as typed, and Greek letters with a subscript are recognised.
+- The Access page and the Viewer banner name every module a Viewer can open.
+
 `External publication details`
 
 - Migration `20261217085912_add_external_publication_details.sql` adds six optional fields to external publications: citation (up to 2,000 characters), abstract, publication index, and preprint, code and dataset links. They follow the rules of the Owner's Papers, enforced by check constraints.
@@ -51,6 +80,10 @@
 
 `Maintenance`
 
+- `@bgonzalezbustamante/catholic-calendar` 0.2.0-beta.1 (from 0.1.0-beta.2), which adds Mary, Untier of Knots on 28 September. Every icon it can return from 2026 to 2028 has its image.
+- Removed 35 penguin images from an earlier set of names (10 MB) that no page used.
+- The `/api` page names the current release instead of rc.4. The README lists every check, and the reference client README counts twenty-one operations.
+- ARCHITECTURE explains that the oldest tables predate the recorded migrations, so a full rebuild starts from a backup.
 - Development type definitions: `@types/react` 19.3.3 (supersedes Dependabot #78) and `@types/node` 22.20.7. Dependabot, CodeQL and secret-scanning alerts were at zero and `npm audit` reported no vulnerabilities on 30 Nov.
 - `cross-spawn` 7.1.2 (from 7.0.6, lockfile only) for the critical advisory GHSA-ghv9-86vm-4v8m (command injection on Windows when spawning batch files), published 1 Dec. It is a development-only dependency of ESLint; `npm audit` now reports no vulnerabilities, development tooling included.
 - `minimatch` 11.0.12 (from 11.0.9, lockfile only) for the low advisory GHSA-3924-r96c-gp9w (Dependabot alert #2), published 4 Dec. It is a development-only dependency of typescript-eslint; `npm audit` reports no vulnerabilities, development tooling included.

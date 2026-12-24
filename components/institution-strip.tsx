@@ -86,7 +86,7 @@ export default function InstitutionStrip({
               width={dimensions.pixels}
               height={dimensions.pixels}
               unoptimized
-              priority
+              loading="eager"
               className={`${dimensions.image} object-contain contrast-105 grayscale transition group-hover/mark:contrast-100 group-hover/mark:grayscale-0`}
             />
           </span>

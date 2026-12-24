@@ -262,13 +262,17 @@ export default async function DocumentsPage({
             The verification site reads one record at a time through{' '}
             <code>
               get_public_signed_document(code)
+            </code>
+            ,{' '}
+            <code>
+              get_public_signed_document_by_sha256(hash)
             </code>{' '}
             and{' '}
             <code>
               get_public_legacy_document(slug)
             </code>
             . There is no listing: a record is visible only to someone
-            who already has its code or slug. These tables are visible to
+            who already has its code, its PDF or its slug. These tables are visible to
             the Owner only, and every change is recorded in the Access
             audit log.
           </p>
