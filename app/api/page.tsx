@@ -51,6 +51,7 @@ type ApiVocabulary = {
   constraint?: string
   sourceFunction?: string
   values: string[]
+  reservedValues?: string[]
 }
 
 type AcademicApiContract = {
@@ -700,6 +701,18 @@ export default function AcademicApiPage() {
                         )
                       )}
                     </div>
+
+                    {vocabulary.reservedValues && (
+                      <p className="mt-3 text-xs leading-5 text-oxford-ash">
+                        Reserved, not
+                        returned at
+                        present:{' '}
+                        {vocabulary.reservedValues.join(
+                          ', '
+                        )}
+                        .
+                      </p>
+                    )}
                   </article>
                 )
               )}

@@ -7,6 +7,7 @@
 - Started `v1.0.0-rc.7 "Winter Spruce"`: a milestone's committed days can be any whole number from 1 to 15.
 - Publications by other authors can carry the same public details as the Owner's Papers, and sites read them through a new Academic API operation.
 - Forms keep what was typed when a save is refused or the connection drops.
+- Sick periods are no longer published, and the public coffee average covers only days with work.
 - A second review of the whole Dashboard fixed double saves, lost or overwritten details, planned figures that left commitments out, and one-click deletes.
 
 ### Code changes
@@ -68,6 +69,12 @@
 - Coffees per working day leaves out coffees on days without work sessions. The yearly total still counts them.
 - Papers requiring attention that share a milestone date, or have none, follow status and then last update. The tie-break was documented but never ran for papers sharing a date.
 - Added tests for the planned figures, the attention order, dates and paper text (`npm run test:papers`, also in the Verify workflow).
+
+`Public availability and coffee average`
+
+- Migration `20261225000146_refine_public_availability_and_coffee_average.sql` recreates two public functions. `list_public_availability()` returns only conference trips and holidays: sick periods used to appear as generic `unavailable` ranges. `get_public_work_analytics()` leaves coffees on days without work sessions out of the average, like the Dashboard. Daily coffee counts, signatures, fields and grants do not change, and no table or row is touched.
+- `unavailable` stays in the availability vocabulary as a reserved value, so the published client and the sites that read the feed need no change. `check:public-api` fails if the function returns a reserved value.
+- The new `supabase/tests/rc7_public_figures_policies.sql` covers both functions as an anonymous visitor, with synthetic records dated 2001.
 
 `Pages and messages`
 

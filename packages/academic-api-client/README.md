@@ -166,7 +166,7 @@ Teaching settings validate the singleton owner-level `teaching_season_active` bo
 
 Software validation enforces controlled metadata values, valid start/end lifecycle years, and the privacy invariant that `repository_url` must be null when `repository_visibility` is `private`, even when the software profile itself is public.
 
-Public availability uses the same fail-closed philosophy: ranges must be real dates within the requested year, use a controlled type, have a valid start/end order, avoid duplicate identical ranges, and preserve the privacy rule that Sick records are exposed only as generic `unavailable` periods.
+Public availability uses the same fail-closed philosophy: ranges must be real dates within the requested year, use a controlled type, have a valid start/end order, and avoid duplicate identical ranges. The type `unavailable` is reserved: Research Dashboard no longer returns it, and the client still accepts it.
 
 External and project publication validation requires lowercase hyphenated slugs, unique Project and collection slugs per row, a publication date in the publication year, HTTP(S) URLs, and the controlled language and `publication-authorship` (`own`, `external`) values. External publication slugs must also be unique within the `list_public_external_publications()` response, and each project publication row must carry a valid `publication_slug`; the live producer check cross-checks those rows against the Paper and external publication feeds.
 

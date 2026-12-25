@@ -226,11 +226,11 @@ The document registry backs the verification site at verify.bgonzalezbustamante.
 
 ### Work analytics
 
-The public analytics RPC returns yearly aggregate measures plus daily net working minutes and daily coffee counts. Raw sessions, session start/end times, activity labels, locations, paper relationships, owner metadata, and internal identifiers remain private.
+The public analytics RPC returns yearly aggregate measures plus daily net working minutes and daily coffee counts. The coffee average covers only days with work sessions, as the Dashboard's own figure does. Raw sessions, session start/end times, activity labels, locations, paper relationships, owner metadata, and internal identifiers remain private.
 
 ### Availability
 
-`list_public_availability(year)` is a narrow public projection for timeline consumers. It exposes only conference trips, Winter holidays, Summer holidays, and generic `unavailable` ranges. Conference trips use the same effective dates as Planning: one day before the conference through one day after it. Sick records are never labelled Sick publicly; they appear only as `unavailable` with the label `Unavailable`. Administrative commitments, notes, source IDs, owner metadata, and per-period Calendar state remain private.
+`list_public_availability(year)` is a narrow public projection for timeline consumers. It exposes only conference trips, Winter holidays and Summer holidays. Conference trips use the same effective dates as Planning: one day before the conference through one day after it. Sick periods are not published in any form since rc.7. Before that they appeared as generic `unavailable` ranges; the type stays in the vocabulary as a reserved value, so existing clients need no change, and `check:public-api` fails if the function returns it again. Administrative commitments, notes, source IDs, owner metadata, and per-period Calendar state remain private.
 
 Repeated presentation records for the same conference event produce one public trip range. If distinct source events nevertheless project to the same public type/date/label range, the public availability response returns that range only once. The availability RPC is deliberately separate from work analytics: availability describes scheduled/public-safe date states, while work analytics describes observed work and coffee data.
 
