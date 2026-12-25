@@ -438,9 +438,49 @@ function assertMigrations(contract, operations, corpus) {
     const actualValues = quotedValues(block)
 
     if (vocabulary.sourceFunction) {
+      // Reserved values stay in the vocabulary for existing clients, but the
+      // function must not return them.
+      const reservedValues =
+        vocabulary.reservedValues ?? []
+
+      const unknownReserved =
+        reservedValues.filter(
+          (value) =>
+            !vocabulary.values.includes(
+              value
+            )
+        )
+
+      const returnedReserved =
+        reservedValues.filter(
+          (value) =>
+            block.includes(
+              "'" + value + "'"
+            )
+        )
+
+      if (
+        unknownReserved.length > 0 ||
+        returnedReserved.length > 0
+      ) {
+        fail(
+          vocabulary.label +
+            ' has reserved values that are not in the vocabulary or that ' +
+            vocabulary.sourceFunction +
+            '() returns: ' +
+            [
+              ...unknownReserved,
+              ...returnedReserved,
+            ].join(', ')
+        )
+      }
+
       const missingValues =
         vocabulary.values.filter(
           (value) =>
+            !reservedValues.includes(
+              value
+            ) &&
             !block.includes(
               "'" + value + "'"
             )

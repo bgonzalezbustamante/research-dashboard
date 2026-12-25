@@ -47,6 +47,13 @@ export const releases: ReleaseNote[] = [
         ],
       },
       {
+        title: 'Public figures',
+        items: [
+          'Sick days are no longer published. Partner sites show them like any other day.',
+          'The public average of coffees per working day counts only days with work.',
+        ],
+      },
+      {
         title: 'Saving and deleting',
         items: [
           'Forms keep everything you typed when something is wrong or the connection drops, and say why next to the button.',
