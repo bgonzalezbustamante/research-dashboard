@@ -7,6 +7,7 @@ import {
 } from '@/app/(protected)/hours/actions'
 
 import LocationLabelsSection from '@/components/hours/location-labels-section'
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/server'
@@ -384,7 +385,7 @@ export default async function WorkSessionsSection({
                 a new session.
               </div>
             ) : canCreateSession ? (
-              <form
+              <ActionForm
                 action={createWorkSession}
                 className="mt-4 space-y-4"
               >
@@ -392,6 +393,12 @@ export default async function WorkSessionsSection({
                   type="hidden"
                   name="log_date"
                   value={date}
+                />
+
+                <input
+                  type="hidden"
+                  name="period"
+                  value={period}
                 />
 
                 <div className="grid grid-cols-2 gap-3">
@@ -571,7 +578,7 @@ export default async function WorkSessionsSection({
                 >
                   Add session
                 </Button>
-              </form>
+              </ActionForm>
             ) : null}
           </Card>
 
@@ -692,7 +699,7 @@ export default async function WorkSessionsSection({
                               Edit
                             </summary>
 
-                            <form
+                            <ActionForm
                               action={updateWorkSession}
                               className="mt-3 grid gap-3"
                             >
@@ -700,6 +707,12 @@ export default async function WorkSessionsSection({
                                 type="hidden"
                                 name="log_date"
                                 value={date}
+                              />
+
+                              <input
+                                type="hidden"
+                                name="period"
+                                value={period}
                               />
 
                               <input
@@ -895,7 +908,7 @@ export default async function WorkSessionsSection({
                               >
                                 Save
                               </Button>
-                            </form>
+                            </ActionForm>
                           </details>
 
                           <details>
@@ -917,6 +930,12 @@ export default async function WorkSessionsSection({
                                   type="hidden"
                                   name="log_date"
                                   value={date}
+                                />
+
+                                <input
+                                  type="hidden"
+                                  name="period"
+                                  value={period}
                                 />
 
                                 <input

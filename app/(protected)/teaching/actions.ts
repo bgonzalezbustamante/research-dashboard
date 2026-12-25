@@ -7,6 +7,7 @@ import {
   requireDashboardOwner,
 } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 
 const allowedLevels = new Set([
   'undergraduate',
@@ -578,7 +579,7 @@ function getTeachingErrorMessage(
 
 export async function createTeachingItem(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const fields =
@@ -587,10 +588,10 @@ export async function createTeachingItem(
     )
 
   if (!fields.ok) {
-    teachingRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -643,13 +644,13 @@ export async function createTeachingItem(
       error
     )
 
-    teachingRedirect(
-      'error',
-      getTeachingErrorMessage(
-        error.code,
-        error.message
-      )
-    )
+    return {
+      error:
+        getTeachingErrorMessage(
+          error.code,
+          error.message
+        ),
+    }
   }
 
   revalidatePath('/teaching')
@@ -666,7 +667,7 @@ export async function createTeachingItem(
 
 export async function updateTeachingItem(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const teachingId =
@@ -676,10 +677,10 @@ export async function updateTeachingItem(
     )
 
   if (!teachingId) {
-    teachingRedirect(
-      'error',
-      'Teaching Portfolio item ID is required.'
-    )
+    return {
+      error:
+        'Teaching Portfolio item ID is required.',
+    }
   }
 
   const fields =
@@ -688,10 +689,10 @@ export async function updateTeachingItem(
     )
 
   if (!fields.ok) {
-    teachingRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -744,13 +745,13 @@ export async function updateTeachingItem(
       error
     )
 
-    teachingRedirect(
-      'error',
-      getTeachingErrorMessage(
-        error.code,
-        error.message
-      )
-    )
+    return {
+      error:
+        getTeachingErrorMessage(
+          error.code,
+          error.message
+        ),
+    }
   }
 
   revalidatePath('/teaching')

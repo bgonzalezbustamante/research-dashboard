@@ -6,6 +6,7 @@
 
 - Started `v1.0.0-rc.7 "Winter Spruce"`: a milestone's committed days can be any whole number from 1 to 15.
 - Publications by other authors can carry the same public details as the Owner's Papers, and sites read them through a new Academic API operation.
+- Forms keep what was typed when a save is refused or the connection drops.
 - A second review of the whole Dashboard fixed double saves, lost or overwritten details, planned figures that left commitments out, and one-click deletes.
 
 ### Code changes
@@ -52,6 +53,13 @@
 - Saves that dropped a value now explain why they stop: an End year together with Still teaching, FlowSavvy/Calendar without committed days, and dates that do not exist or fall outside 1900 to 2100 (`lib/validation/date.ts`, also the limits of the 19 date fields). A wrong date used to be dropped or replaced by today.
 - A conference with several presentations is ticked in FlowSavvy/Calendar only while every one of them is.
 - Adding a work session starts with no activity selected. Repeated spaces in an author's name no longer create a second author. Hours labels that were merged into another can no longer be linked to Projects or Teaching.
+
+`Forms keep their text`
+
+- The Paper, Project, Teaching, Conference, Software, external publication and work-session forms keep every field when a save is refused, and show the reason next to the button. A refusal used to rebuild the page and empty the form; on a Paper, a second try could then save the old status.
+- If the connection drops, or the server gives no answer, the form says so and keeps the text. It used to show the error page.
+- The forms share `components/ui/action-form.tsx`. Their server actions return a `FormResult` (`lib/validation/form-result.ts`) instead of redirecting with an error. Successful saves and deletes work as before.
+- In Hours, saving a session or coffees, and deleting a session, keep the selected day, week, month or year view.
 
 `Planned and coffee figures`
 

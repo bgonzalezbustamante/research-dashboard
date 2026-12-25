@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import PageHeader from '@/components/page-header'
 import ListPagination from '@/components/ui/list-pagination'
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
@@ -502,7 +503,7 @@ export default async function ConferencesPage({
             Add presentation
           </h2>
 
-          <form
+          <ActionForm
             action={
               createConferencePresentation
             }
@@ -800,7 +801,7 @@ export default async function ConferencesPage({
                 Add presentation
               </Button>
             </div>
-          </form>
+          </ActionForm>
         </Card>
       )}
 
@@ -1065,7 +1066,7 @@ export default async function ConferencesPage({
                           Edit presentation
                         </summary>
 
-                        <form
+                        <ActionForm
                           action={
                             updateConferencePresentation
                           }
@@ -1458,7 +1459,7 @@ export default async function ConferencesPage({
                               presentation
                             </Button>
                           </div>
-                        </form>
+                        </ActionForm>
                       </details>
 
                       <ConfirmAction

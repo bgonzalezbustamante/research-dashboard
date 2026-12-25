@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 import { isValidHttpUrl } from '@/lib/validation/url'
 
 const allowedCategories = new Set([
@@ -461,7 +462,7 @@ function getSoftwareErrorMessage(
 
 export async function createSoftware(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const fields =
@@ -470,10 +471,10 @@ export async function createSoftware(
     )
 
   if (!fields.ok) {
-    softwareRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -524,13 +525,13 @@ export async function createSoftware(
       error
     )
 
-    softwareRedirect(
-      'error',
-      getSoftwareErrorMessage(
-        error.code,
-        error.message
-      )
-    )
+    return {
+      error:
+        getSoftwareErrorMessage(
+          error.code,
+          error.message
+        ),
+    }
   }
 
   revalidatePath('/software')
@@ -545,7 +546,7 @@ export async function createSoftware(
 
 export async function updateSoftware(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const softwareId =
@@ -555,10 +556,10 @@ export async function updateSoftware(
     )
 
   if (!softwareId) {
-    softwareRedirect(
-      'error',
-      'Software ID is required.'
-    )
+    return {
+      error:
+        'Software ID is required.',
+    }
   }
 
   const fields =
@@ -567,10 +568,10 @@ export async function updateSoftware(
     )
 
   if (!fields.ok) {
-    softwareRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -621,13 +622,13 @@ export async function updateSoftware(
       error
     )
 
-    softwareRedirect(
-      'error',
-      getSoftwareErrorMessage(
-        error.code,
-        error.message
-      )
-    )
+    return {
+      error:
+        getSoftwareErrorMessage(
+          error.code,
+          error.message
+        ),
+    }
   }
 
   revalidatePath('/software')

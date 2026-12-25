@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
 import { readOptionalDate } from '@/lib/validation/date'
+import type { FormResult } from '@/lib/validation/form-result'
 import { isValidHttpUrl } from '@/lib/validation/url'
 
 const allowedStatuses = new Set([
@@ -341,7 +342,7 @@ async function requireAuth() {
 
 export async function createPaper(
   formData: FormData
-) {
+): Promise<FormResult> {
   const supabase =
     await requireAuth()
 
@@ -349,12 +350,11 @@ export async function createPaper(
     getPaperPayload(formData)
 
   if (!result.payload) {
-    redirect(
-      `/papers/new?error=${encodeURIComponent(
+    return {
+      error:
         result.error ??
-          'Invalid paper.'
-      )}`
-    )
+        'Invalid paper.',
+    }
   }
 
   const payload = result.payload
@@ -399,9 +399,10 @@ export async function createPaper(
       error
     )
 
-    redirect(
-      '/papers/new?error=The paper could not be created. Please check the form and try again.'
-    )
+    return {
+      error:
+        'The paper could not be created. Please check the form and try again.',
+    }
   }
 
   const {
@@ -422,6 +423,7 @@ export async function createPaper(
 
     revalidatePath('/papers')
 
+    // The paper exists now, so a second try must edit it, not add another.
     redirect(
       `/papers/${paperId}/edit?error=${encodeURIComponent(
         'The paper was created, but its language could not be saved. Choose it again here.'
@@ -438,7 +440,7 @@ export async function createPaper(
 
 export async function updatePaper(
   formData: FormData
-) {
+): Promise<FormResult> {
   const supabase =
     await requireAuth()
 
@@ -456,12 +458,11 @@ export async function updatePaper(
     getPaperPayload(formData)
 
   if (!result.payload) {
-    redirect(
-      `/papers/${paperId}/edit?error=${encodeURIComponent(
+    return {
+      error:
         result.error ??
-          'Invalid paper.'
-      )}`
-    )
+        'Invalid paper.',
+    }
   }
 
   const payload = result.payload
@@ -489,9 +490,10 @@ export async function updatePaper(
       existingLinksError
     )
 
-    redirect(
-      `/papers/${paperId}/edit?error=The paper could not be updated. Please try again.`
-    )
+    return {
+      error:
+        'The paper could not be updated. Please try again.',
+    }
   }
 
   const hasPublicationLink =
@@ -570,9 +572,10 @@ export async function updatePaper(
       error
     )
 
-    redirect(
-      `/papers/${paperId}/edit?error=The paper could not be updated. Please check the form and try again.`
-    )
+    return {
+      error:
+        'The paper could not be updated. Please check the form and try again.',
+    }
   }
 
   const {
@@ -596,11 +599,10 @@ export async function updatePaper(
       `/papers/${paperId}`
     )
 
-    redirect(
-      `/papers/${paperId}/edit?error=${encodeURIComponent(
-        'Your other changes were saved, but the paper language could not be updated. Choose it again here.'
-      )}`
-    )
+    return {
+      error:
+        'Your other changes were saved, but the paper language could not be updated. Try again.',
+    }
   }
 
   revalidatePath('/papers')

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
 import { dateInputLimits } from '@/lib/validation/date'
+import type { FormResult } from '@/lib/validation/form-result'
 
 type PaperFormValues = {
   shortTitle?: string
@@ -26,7 +28,7 @@ type PaperFormValues = {
 type PaperFormProps = {
   action: (
     formData: FormData
-  ) => Promise<void>
+  ) => Promise<FormResult>
   submitLabel: string
   cancelHref: string
   error?: string
@@ -49,7 +51,7 @@ export default function PaperForm({
   hiddenFields,
 }: PaperFormProps) {
   return (
-    <form
+    <ActionForm
       action={action}
       className="space-y-6"
     >
@@ -486,6 +488,6 @@ export default function PaperForm({
           Cancel
         </ButtonLink>
       </div>
-    </form>
+    </ActionForm>
   )
 }

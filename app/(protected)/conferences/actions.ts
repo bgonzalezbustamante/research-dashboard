@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 import { readOptionalDate } from '@/lib/validation/date'
 import { isValidHttpUrl } from '@/lib/validation/url'
 
@@ -272,7 +273,7 @@ function validateConferenceFields(
 
 export async function createConferencePresentation(
   formData: FormData
-) {
+): Promise<FormResult> {
   const access =
     await requireDashboardOwner()
 
@@ -282,10 +283,10 @@ export async function createConferencePresentation(
     )
 
   if (!fields.ok) {
-    conferencesRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -337,10 +338,10 @@ export async function createConferencePresentation(
       error
     )
 
-    conferencesRedirect(
-      'error',
-      'The conference presentation could not be created.'
-    )
+    return {
+      error:
+        'The conference presentation could not be created.',
+    }
   }
 
   revalidatePath(
@@ -361,7 +362,7 @@ export async function createConferencePresentation(
 
 export async function updateConferencePresentation(
   formData: FormData
-) {
+): Promise<FormResult> {
   await requireDashboardOwner()
 
   const presentationId =
@@ -371,10 +372,10 @@ export async function updateConferencePresentation(
     )
 
   if (!presentationId) {
-    conferencesRedirect(
-      'error',
-      'Conference presentation ID is required.'
-    )
+    return {
+      error:
+        'Conference presentation ID is required.',
+    }
   }
 
   const fields =
@@ -383,10 +384,10 @@ export async function updateConferencePresentation(
     )
 
   if (!fields.ok) {
-    conferencesRedirect(
-      'error',
-      fields.error
-    )
+    return {
+      error:
+        fields.error,
+    }
   }
 
   const supabase =
@@ -440,10 +441,10 @@ export async function updateConferencePresentation(
       error
     )
 
-    conferencesRedirect(
-      'error',
-      'The conference presentation could not be updated.'
-    )
+    return {
+      error:
+        'The conference presentation could not be updated.',
+    }
   }
 
   revalidatePath(

@@ -1,5 +1,6 @@
 import PageHeader from '@/components/page-header'
 import ListPagination from '@/components/ui/list-pagination'
+import ActionForm from '@/components/ui/action-form'
 import Button from '@/components/ui/button'
 import ButtonLink from '@/components/ui/button-link'
 import Card from '@/components/ui/card'
@@ -788,7 +789,7 @@ export default async function TeachingPage({
               work.
             </p>
 
-            <form
+            <ActionForm
               action={
                 createTeachingItem
               }
@@ -1256,7 +1257,7 @@ export default async function TeachingPage({
               <Button type="submit">
                 Add teaching item
               </Button>
-            </form>
+            </ActionForm>
           </Card>
         )}
 
@@ -1644,7 +1645,7 @@ export default async function TeachingPage({
                           Edit teaching item
                         </summary>
 
-                        <form
+                        <ActionForm
                           action={
                             updateTeachingItem
                           }
@@ -2279,7 +2280,7 @@ export default async function TeachingPage({
                           >
                             Save teaching item
                           </Button>
-                        </form>
+                        </ActionForm>
 
                         <ConfirmAction
                           action={deleteTeachingItem}

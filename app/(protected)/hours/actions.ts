@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { getMergeErrorMessage } from '@/lib/hours/merge-error'
 import { createClient } from '@/lib/supabase/server'
+import type { FormResult } from '@/lib/validation/form-result'
 
 const MAX_COFFEE_COUNT = 32767
 
@@ -229,26 +230,48 @@ async function requireAuth() {
   }
 }
 
+// Saving keeps the day, week, month or year view that was open.
+function getPeriodQuery(
+  formData: FormData
+) {
+  const period =
+    getRequiredText(
+      formData,
+      'period'
+    )
+
+  return [
+    'day',
+    'week',
+    'month',
+    'year',
+  ].includes(period)
+    ? `&period=${period}`
+    : ''
+}
+
 function redirectDailyError(
   date: string,
+  periodQuery: string,
   message: string
 ): never {
   redirect(
     `/hours?date=${encodeURIComponent(
       date
-    )}&dailyError=${encodeURIComponent(
+    )}${periodQuery}&dailyError=${encodeURIComponent(
       message
     )}#daily-log`
   )
 }
 
 function redirectToDaily(
-  date: string
+  date: string,
+  periodQuery: string
 ): never {
   redirect(
     `/hours?date=${encodeURIComponent(
       date
-    )}#daily-log`
+    )}${periodQuery}#daily-log`
   )
 }
 
@@ -277,24 +300,26 @@ function redirectToLabels(
 
 function redirectSessionError(
   date: string,
+  periodQuery: string,
   message: string
 ): never {
   redirect(
     `/hours?date=${encodeURIComponent(
       date
-    )}&sessionError=${encodeURIComponent(
+    )}${periodQuery}&sessionError=${encodeURIComponent(
       message
     )}#work-sessions`
   )
 }
 
 function redirectToSessions(
-  date: string
+  date: string,
+  periodQuery: string
 ): never {
   redirect(
     `/hours?date=${encodeURIComponent(
       date
-    )}#work-sessions`
+    )}${periodQuery}#work-sessions`
   )
 }
 
@@ -669,6 +694,7 @@ export async function saveDailyLog(
   ) {
     redirectDailyError(
       logDate,
+      getPeriodQuery(formData),
       'Coffee count must be a non-negative whole number.'
     )
   }
@@ -697,6 +723,7 @@ export async function saveDailyLog(
 
     redirectDailyError(
       logDate,
+      getPeriodQuery(formData),
       'The daily log could not be loaded.'
     )
   }
@@ -730,6 +757,7 @@ export async function saveDailyLog(
 
       redirectDailyError(
         logDate,
+        getPeriodQuery(formData),
         'The daily log could not be updated.'
       )
     }
@@ -760,12 +788,14 @@ export async function saveDailyLog(
       ) {
         redirectDailyError(
           logDate,
+          getPeriodQuery(formData),
           'A daily log already exists for this date. Reload the page and try again.'
         )
       }
 
       redirectDailyError(
         logDate,
+        getPeriodQuery(formData),
         'The daily log could not be created.'
       )
     }
@@ -774,7 +804,8 @@ export async function saveDailyLog(
   revalidatePath('/hours')
 
   redirectToDaily(
-    logDate
+    logDate,
+    getPeriodQuery(formData)
   )
 }
 
@@ -1239,7 +1270,7 @@ export async function consolidateActivityLabels(
 
 export async function createWorkSession(
   formData: FormData
-) {
+): Promise<FormResult> {
   const {
     supabase,
     userId,
@@ -1265,10 +1296,10 @@ export async function createWorkSession(
     )
 
   if (!result.payload) {
-    redirectSessionError(
-      logDate,
-      result.error
-    )
+    return {
+      error:
+        result.error,
+    }
   }
 
   const payload =
@@ -1285,10 +1316,10 @@ export async function createWorkSession(
   if (
     referenceResult.error
   ) {
-    redirectSessionError(
-      logDate,
-      referenceResult.error
-    )
+    return {
+      error:
+        referenceResult.error,
+    }
   }
 
   const dailyLogResult =
@@ -1301,11 +1332,11 @@ export async function createWorkSession(
   if (
     !dailyLogResult.id
   ) {
-    redirectSessionError(
-      logDate,
-      dailyLogResult.error ??
-        'The daily log could not be created.'
-    )
+    return {
+      error:
+        dailyLogResult.error ??
+          'The daily log could not be created.',
+    }
   }
 
   const {
@@ -1336,24 +1367,25 @@ export async function createWorkSession(
       error
     )
 
-    redirectSessionError(
-      logDate,
-      getSessionDatabaseError(
-        error
-      )
-    )
+    return {
+      error:
+        getSessionDatabaseError(
+          error
+        ),
+    }
   }
 
   revalidatePath('/hours')
 
   redirectToSessions(
-    logDate
+    logDate,
+    getPeriodQuery(formData)
   )
 }
 
 export async function updateWorkSession(
   formData: FormData
-) {
+): Promise<FormResult> {
   const {
     supabase,
     userId,
@@ -1386,10 +1418,10 @@ export async function updateWorkSession(
     )
 
   if (!result.payload) {
-    redirectSessionError(
-      logDate,
-      result.error
-    )
+    return {
+      error:
+        result.error,
+    }
   }
 
   const payload =
@@ -1415,10 +1447,10 @@ export async function updateWorkSession(
     dailyLogError ||
     !dailyLog
   ) {
-    redirectSessionError(
-      logDate,
-      'The daily log could not be loaded.'
-    )
+    return {
+      error:
+        'The daily log could not be loaded.',
+    }
   }
 
   const {
@@ -1444,10 +1476,10 @@ export async function updateWorkSession(
     existingError ||
     !existingSession
   ) {
-    redirectSessionError(
-      logDate,
-      'The work session could not be found.'
-    )
+    return {
+      error:
+        'The work session could not be found.',
+    }
   }
 
   const referenceResult =
@@ -1462,10 +1494,10 @@ export async function updateWorkSession(
   if (
     referenceResult.error
   ) {
-    redirectSessionError(
-      logDate,
-      referenceResult.error
-    )
+    return {
+      error:
+        referenceResult.error,
+    }
   }
 
   const {
@@ -1502,18 +1534,19 @@ export async function updateWorkSession(
       error
     )
 
-    redirectSessionError(
-      logDate,
-      getSessionDatabaseError(
-        error
-      )
-    )
+    return {
+      error:
+        getSessionDatabaseError(
+          error
+        ),
+    }
   }
 
   revalidatePath('/hours')
 
   redirectToSessions(
-    logDate
+    logDate,
+    getPeriodQuery(formData)
   )
 }
 
@@ -1568,6 +1601,7 @@ export async function deleteWorkSession(
   ) {
     redirectSessionError(
       logDate,
+      getPeriodQuery(formData),
       'The daily log could not be loaded.'
     )
   }
@@ -1597,6 +1631,7 @@ export async function deleteWorkSession(
 
     redirectSessionError(
       logDate,
+      getPeriodQuery(formData),
       'The work session could not be deleted.'
     )
   }
@@ -1604,6 +1639,7 @@ export async function deleteWorkSession(
   revalidatePath('/hours')
 
   redirectToSessions(
-    logDate
+    logDate,
+    getPeriodQuery(formData)
   )
 }

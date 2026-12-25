@@ -3,19 +3,8 @@ import PaperForm from '@/components/papers/paper-form'
 import { requireDashboardOwner } from '@/lib/auth/dashboard-access'
 import { createPaper } from '../actions'
 
-type NewPaperPageProps = {
-  searchParams: Promise<{
-    error?: string
-  }>
-}
-
-export default async function NewPaperPage({
-  searchParams,
-}: NewPaperPageProps) {
+export default async function NewPaperPage() {
   await requireDashboardOwner()
-
-  const { error } =
-    await searchParams
 
   return (
     <div>
@@ -28,7 +17,6 @@ export default async function NewPaperPage({
         action={createPaper}
         submitLabel="Create paper"
         cancelHref="/papers"
-        error={error}
         initialValues={{
           authors:
             'Bastián González-Bustamante',
